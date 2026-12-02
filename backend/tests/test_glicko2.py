@@ -11,6 +11,7 @@ from app.glicko2 import (
     update,
 )
 
+
 def test_matches_glickmans_worked_example():
     # The example from Glickman's paper: a 1500 player beats a 1400,
     # then loses to a 1550 and a 1700, all in one rating period.

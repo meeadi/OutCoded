@@ -6,7 +6,7 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from app.config import get_settings
 from app.db import create_pool, get_conn
-from app.routers import profiles, solo, matches, leaderboard
+from app.routers import leaderboard, matches, profiles, solo
 
 
 @asynccontextmanager
