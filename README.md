@@ -1,5 +1,7 @@
 # OutCoded
 
+![CI](https://github.com/meeadi/OutCoded/actions/workflows/ci.yml/badge.svg)
+
 Chess.com for coding puzzles. You play quick, rated rounds of *predict the output*, *spot the bug* and quickfire questions, either solo or head-to-head against other players.
 
 Built with React + TypeScript, FastAPI and Supabase (Postgres). The UI is minimal, keyboard-first and inspired by Monkeytype, with a few goofy effects thrown in.
