@@ -6,7 +6,7 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from app.config import get_settings
 from app.db import create_pool, get_conn
-from app.routers import leaderboard, matches, profiles, solo
+from app.routers import leaderboard, matches, profiles, rooms, solo
 
 
 @asynccontextmanager
@@ -35,6 +35,7 @@ app.include_router(profiles.router)
 app.include_router(solo.router)
 app.include_router(matches.router)
 app.include_router(leaderboard.router)
+app.include_router(rooms.router)
 
 
 @app.get("/health", tags=["meta"])

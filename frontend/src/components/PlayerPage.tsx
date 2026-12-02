@@ -48,12 +48,19 @@ export default function PlayerPage({ username, onOpenPlayer }: Props) {
   return (
     <div className="player">
       <div className="player-head">
-        <h2 className="player-name">{player.username}</h2>
-        <p className="player-rating">{formatRating(player.rating, player.rating_deviation)}</p>
+        <h2 className="player-name">
+          {player.username}
+          {player.guest && <span className="guest-tag">guest</span>}
+        </h2>
+        {!player.guest && (
+          <p className="player-rating">{formatRating(player.rating, player.rating_deviation)}</p>
+        )}
         <p className="picker-hint">
-          {player.rank !== null
-            ? `#${player.rank} on the leaderboard`
-            : `unranked · ${record.games}/${player.placement_matches} placement matches`}
+          {player.guest
+            ? 'playing as a guest · no ranked yet'
+            : player.rank !== null
+              ? `#${player.rank} on the leaderboard`
+              : `unranked · ${record.games}/${player.placement_matches} placement matches`}
         </p>
       </div>
 

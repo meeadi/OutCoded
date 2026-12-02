@@ -74,6 +74,7 @@ class PlayerProfile(BaseModel):
     record: Record
     history: list[RatingPoint]  # oldest first, starting at 1500
     recent: list[RecentMatch]  # newest first
+    guest: bool  # signed in anonymously (no ranked until they sign up)
     topics: list[TopicStat]  # every topic, practice and matches together
     strongest: str | None  # topic ids; None until two topics have a skill
     weakest: str | None
@@ -147,8 +148,11 @@ async def player_profile(
 ) -> PlayerProfile:
     profile = await conn.fetchrow(
         """
-        select id, username, rating, rating_deviation, created_at
-        from public.profiles where lower(username) = lower($1)
+        select p.id, p.username, p.rating, p.rating_deviation, p.created_at,
+            coalesce(u.is_anonymous, false) as guest
+        from public.profiles p
+        left join auth.users u on u.id = p.id
+        where lower(p.username) = lower($1)
         """,
         username,
     )
@@ -196,6 +200,7 @@ async def player_profile(
     strongest, weakest = strongest_and_weakest({t.id: t.skill for t in topics})
 
     return PlayerProfile(
+        guest=profile["guest"],
         username=profile["username"],
         rating=profile["rating"],
         rating_deviation=profile["rating_deviation"],

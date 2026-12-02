@@ -20,7 +20,7 @@ async def me(
 ) -> Profile:
     await ensure_profile(conn, user.id)
     row = await conn.fetchrow(f"select {_PROFILE_COLUMNS} from public.profiles where id = $1", user.id)
-    return Profile(**dict(row))
+    return Profile(**dict(row), guest=user.guest)
 
 
 @router.put("/me/username", response_model=Profile)
@@ -41,4 +41,4 @@ async def set_username(
         )
     except asyncpg.UniqueViolationError:
         raise HTTPException(status.HTTP_409_CONFLICT, "That name is taken.") from None
-    return Profile(**dict(row))
+    return Profile(**dict(row), guest=user.guest)

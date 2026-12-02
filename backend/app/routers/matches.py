@@ -2,14 +2,13 @@
 
 import asyncio
 import logging
-from uuid import UUID
 
 import asyncpg
 from fastapi import APIRouter, Depends, HTTPException, WebSocket, WebSocketDisconnect, status
 from fastapi.concurrency import run_in_threadpool
 from pydantic import BaseModel
 
-from app.auth import CurrentUser, decode_token, get_current_user
+from app.auth import CurrentUser, decode_token, get_current_user, user_from_claims
 from app.codes import new_code
 from app.config import get_settings
 from app.db import ensure_profile, get_conn
@@ -19,6 +18,8 @@ from app.matchmaking import Entry, matchmaker
 
 router = APIRouter(tags=["matches"])
 logger = logging.getLogger("outcoded.matches")
+
+GUEST_RANKED_MESSAGE = "Sign up to play ranked. Everything you've played as a guest comes with you."
 
 
 class MatchCreated(BaseModel):
@@ -74,12 +75,12 @@ async def match_info(
     return MatchInfo(**dict(row))
 
 
-async def _authenticate(websocket: WebSocket) -> UUID | None:
+async def _authenticate(websocket: WebSocket) -> CurrentUser | None:
     """Browsers can't put a token in WebSocket headers, so it's the first message instead."""
     try:
         first = await asyncio.wait_for(websocket.receive_json(), timeout=10)
         claims = await run_in_threadpool(decode_token, str(first.get("token", "")))
-        return UUID(claims["sub"])
+        return user_from_claims(claims)
     except Exception:
         await _reject(websocket, "Please sign in again.", 4001)
         return None
@@ -88,9 +89,10 @@ async def _authenticate(websocket: WebSocket) -> UUID | None:
 @router.websocket("/ws/matches/{code}")
 async def match_socket(websocket: WebSocket, code: str) -> None:
     await websocket.accept()
-    user_id = await _authenticate(websocket)
-    if user_id is None:
+    user = await _authenticate(websocket)
+    if user is None:
         return
+    user_id = user.id
 
     try:
         room = await registry.get(code, websocket.app.state.pool, get_settings().answer_grace_ms)
@@ -128,9 +130,14 @@ async def match_socket(websocket: WebSocket, code: str) -> None:
 async def queue_socket(websocket: WebSocket) -> None:
     """Ranked matchmaking. Stay connected while searching; close to stop searching."""
     await websocket.accept()
-    user_id = await _authenticate(websocket)
-    if user_id is None:
+    user = await _authenticate(websocket)
+    if user is None:
         return
+    if user.guest:
+        # Ratings only mean something if accounts aren't throwaway.
+        await _reject(websocket, GUEST_RANKED_MESSAGE, 4005)
+        return
+    user_id = user.id
 
     pool: asyncpg.Pool = websocket.app.state.pool
     async with pool.acquire() as conn:

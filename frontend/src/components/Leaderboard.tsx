@@ -5,12 +5,13 @@ import Loader from './Loader'
 
 type Props = {
   me: string
+  guest: boolean // guests don't play ranked, so they never get placed
   onOpenPlayer: (username: string) => void
 }
 
 const MEDALS = ['🥇', '🥈', '🥉']
 
-export default function Leaderboard({ me, onOpenPlayer }: Props) {
+export default function Leaderboard({ me, guest, onOpenPlayer }: Props) {
   const [board, setBoard] = useState<Board | null>(null)
   const [error, setError] = useState('')
 
@@ -52,9 +53,11 @@ export default function Leaderboard({ me, onOpenPlayer }: Props) {
 
       {board.you === null && (
         <p className="placement-note">
-          {toGo === board.placement_matches
-            ? `play ${toGo} ranked matches to get on the board`
-            : `${toGo} more ranked ${toGo === 1 ? 'match' : 'matches'} to get placed`}
+          {guest
+            ? 'sign up and play ranked to get on the board'
+            : toGo === board.placement_matches
+              ? `play ${toGo} ranked matches to get on the board`
+              : `${toGo} more ranked ${toGo === 1 ? 'match' : 'matches'} to get placed`}
         </p>
       )}
 

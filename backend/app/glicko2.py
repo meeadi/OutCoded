@@ -128,5 +128,11 @@ def question_after_answer(question: Rating, player: Rating, correct: bool) -> Ra
     is less informative coming from a strong player than from a weak one,
     which Glicko-2 handles through the player's rating and uncertainty.
     """
-    new = update(question, [(player, LOSS if correct else WIN)])
+    return question_after_answers(question, [(player, correct)])
+
+
+def question_after_answers(question: Rating, answers: list[tuple[Rating, bool]]) -> Rating:
+    """Several answers at once, as one rating period: e.g. a room round where
+    everyone answered the same question. Each item is (player, answered correctly)."""
+    new = update(question, [(player, LOSS if correct else WIN) for player, correct in answers])
     return Rating(new.rating, max(new.rd, QUESTION_MIN_RD), new.volatility)

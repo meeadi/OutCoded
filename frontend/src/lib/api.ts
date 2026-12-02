@@ -48,6 +48,7 @@ export type Profile = {
   rating: number
   rating_deviation: number
   created_at: string
+  guest: boolean // signed in anonymously: everything but ranked
 }
 
 export type WinLossRecord = { games: number; wins: number; losses: number; draws: number }
@@ -96,6 +97,7 @@ export type PlayerProfile = {
     forfeit: boolean
   }[]
   topics: TopicStat[] // every topic, practice and matches together
+  guest: boolean // signed in anonymously (no ranked until they sign up)
   strongest: string | null // topic ids; null until two topics have a skill
   weakest: string | null
 }

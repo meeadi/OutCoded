@@ -24,6 +24,15 @@ _jwks_client: jwt.PyJWKClient | None = None
 class CurrentUser:
     id: UUID
     email: str | None
+    guest: bool = False  # signed in anonymously: can play, but not ranked
+
+
+def user_from_claims(claims: dict) -> CurrentUser:
+    return CurrentUser(
+        id=UUID(claims["sub"]),
+        email=claims.get("email") or None,
+        guest=bool(claims.get("is_anonymous", False)),
+    )
 
 
 def _get_jwks_client() -> jwt.PyJWKClient:
@@ -70,7 +79,6 @@ def get_current_user(
     if credentials is None:
         raise unauthorized
     try:
-        claims = decode_token(credentials.credentials)
-        return CurrentUser(id=UUID(claims["sub"]), email=claims.get("email"))
+        return user_from_claims(decode_token(credentials.credentials))
     except (jwt.PyJWTError, ValueError, KeyError):
         raise unauthorized from None

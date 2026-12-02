@@ -58,6 +58,15 @@ export default function AuthForm({ notice = null }: { notice?: string | null }) 
     setBusy(false)
   }
 
+  // No email, no password: straight in. Sign up later to keep progress and play ranked.
+  async function playAsGuest() {
+    setBusy(true)
+    setMessage(null)
+    const { error } = await supabase.auth.signInAnonymously()
+    if (error) setMessage({ text: error.message, ok: false })
+    setBusy(false)
+  }
+
   const submitLabel =
     mode === 'signin' ? 'sign in' : mode === 'signup' ? 'sign up' : 'send reset link'
 
@@ -107,6 +116,18 @@ export default function AuthForm({ notice = null }: { notice?: string | null }) 
       >
         {mode === 'signin' ? 'new here? create an account' : 'have an account? sign in'}
       </button>
+
+      {mode !== 'forgot' && (
+        <>
+          <p className="auth-or">or</p>
+          <button type="button" className="btn-secondary" onClick={playAsGuest} disabled={busy}>
+            play as a guest
+          </button>
+          <p className="auth-fine">
+            no email needed. sign up later to keep your progress and play ranked.
+          </p>
+        </>
+      )}
     </form>
   )
 }

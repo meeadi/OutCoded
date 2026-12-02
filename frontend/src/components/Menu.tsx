@@ -4,6 +4,7 @@ import { formatRating } from '../lib/rating'
 type Props = {
   rating: number
   rd: number
+  guest: boolean // guests see ranked, but it asks them to sign up
   onPractice: () => void
   onRanked: () => void
   onFriend: () => void
@@ -14,6 +15,7 @@ type Props = {
 export default function Menu({
   rating,
   rd,
+  guest,
   onPractice,
   onRanked,
   onFriend,
@@ -24,6 +26,8 @@ export default function Menu({
   useEffect(() => {
     function onKey(event: KeyboardEvent) {
       if (busy) return
+      // Use the key up, so it isn't also typed into the next screen (the sign-up email box).
+      if (['1', '2', '3', '4'].includes(event.key)) event.preventDefault()
       if (event.key === '1') onPractice()
       if (event.key === '2') onRanked()
       if (event.key === '3') onFriend()
@@ -43,9 +47,18 @@ export default function Menu({
       <button className="mode" onClick={onRanked} disabled={busy}>
         <span className="option-key">2</span>
         <span className="mode-name">
-          ranked code-off <span className="mode-rating">{formatRating(rating, rd)}</span>
+          ranked code-off{' '}
+          {guest ? (
+            <span className="mode-rating">🔒</span>
+          ) : (
+            <span className="mode-rating">{formatRating(rating, rd)}</span>
+          )}
         </span>
-        <span className="mode-desc">get matched with someone your level. rating on the line.</span>
+        <span className="mode-desc">
+          {guest
+            ? 'sign up to get a rating. your guest progress comes with you.'
+            : 'get matched with someone your level. rating on the line.'}
+        </span>
       </button>
       <button className="mode" onClick={onFriend} disabled={busy}>
         <span className="option-key">3</span>

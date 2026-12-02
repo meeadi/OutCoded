@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState, type RefObject } from 'react'
 import { api, type Profile } from '../lib/api'
+import { finishingSignup } from '../lib/guest'
 import { savedSession, type PracticeSettings } from '../lib/practice'
 import { supabase } from '../lib/supabase'
 import CodeOff from './CodeOff'
@@ -10,6 +11,7 @@ import PlayerPage from './PlayerPage'
 import Practice from './Practice'
 import PracticeHub from './PracticeHub'
 import Queue from './Queue'
+import SaveProgress from './SaveProgress'
 import type { NavState, NavTarget } from './SideMenu'
 import UsernamePicker from './UsernamePicker'
 
@@ -27,6 +29,7 @@ type Mode =
   | { kind: 'codeoff'; code: string }
   | { kind: 'leaderboard' }
   | { kind: 'player'; username: string }
+  | { kind: 'save'; reason: 'ranked' | null; step: 'email' | 'password' } // guest -> full account
 
 // An invite link looks like ...?match=abc123. A refresh mid-practice goes back to it.
 function initialMode(): Mode {
@@ -51,12 +54,18 @@ export default function Home({ effects, navigateRef, onNavState }: Props) {
   const [creating, setCreating] = useState(false)
   const [attempt, setAttempt] = useState(0) // bump to retry loading the profile
   const [matchLive, setMatchLive] = useState(false)
+  const [confirmLeave, setConfirmLeave] = useState(false) // guests: "sure? this loses everything"
 
   useEffect(() => {
     let cancelled = false
     api
       .me()
-      .then((p) => !cancelled && setProfile(p))
+      .then((p) => {
+        if (cancelled) return
+        setProfile(p)
+        // Back from the confirmation email: the email counts now, so on to the password.
+        if (finishingSignup() && !p.guest) setMode({ kind: 'save', reason: null, step: 'password' })
+      })
       .catch((e) => !cancelled && setError(e instanceof Error ? e.message : String(e)))
     return () => {
       cancelled = true
@@ -78,10 +87,12 @@ export default function Home({ effects, navigateRef, onNavState }: Props) {
     setMode({ kind: 'codeoff', code })
   }, [])
 
+  // Guests can't play ranked: show them how to sign up instead.
+  const guest = Boolean(profile?.guest)
   const findRanked = useCallback(() => {
     setMatchInUrl(null)
-    setMode({ kind: 'queue' })
-  }, [])
+    setMode(guest ? { kind: 'save', reason: 'ranked', step: 'email' } : { kind: 'queue' })
+  }, [guest])
 
   const openPlayer = useCallback((username: string) => {
     setMatchInUrl(null)
@@ -125,7 +136,7 @@ export default function Home({ effects, navigateRef, onNavState }: Props) {
         ? mode.username === profile?.username
           ? 'profile'
           : null
-        : mode.kind === 'codeoff'
+        : mode.kind === 'codeoff' || mode.kind === 'save'
           ? null
           : mode.kind === 'hub' || mode.kind === 'practice'
             ? 'practice'
@@ -164,6 +175,7 @@ export default function Home({ effects, navigateRef, onNavState }: Props) {
             <Menu
               rating={profile.rating}
               rd={profile.rating_deviation}
+              guest={guest}
               onPractice={() => setMode({ kind: 'hub' })}
               onRanked={findRanked}
               onFriend={startFriendMatch}
@@ -188,11 +200,14 @@ export default function Home({ effects, navigateRef, onNavState }: Props) {
         )}
         {mode.kind === 'queue' && <Queue onMatched={joinMatch} onCancel={goToMenu} />}
         {mode.kind === 'leaderboard' && (
-          <Leaderboard me={profile.username} onOpenPlayer={openPlayer} />
+          <Leaderboard me={profile.username} guest={guest} onOpenPlayer={openPlayer} />
         )}
         {mode.kind === 'player' && (
           // The key reloads the page when you jump from one player to another.
           <PlayerPage key={mode.username} username={mode.username} onOpenPlayer={openPlayer} />
+        )}
+        {mode.kind === 'save' && (
+          <SaveProgress reason={mode.reason} step={mode.step} onDone={goToMenu} onBack={goToMenu} />
         )}
         {mode.kind === 'codeoff' && (
           <CodeOff
@@ -219,11 +234,40 @@ export default function Home({ effects, navigateRef, onNavState }: Props) {
         playing as{' '}
         <button className="link you" onClick={() => openPlayer(profile.username!)}>
           {profile.username}
-        </button>{' '}
-        ·{' '}
-        <button className="link" onClick={() => supabase.auth.signOut()}>
-          sign out
         </button>
+        {guest && (
+          <>
+            {' '}
+            <span className="guest-tag">guest</span> ·{' '}
+            <button
+              className="link"
+              onClick={() => setMode({ kind: 'save', reason: null, step: 'email' })}
+            >
+              save your progress
+            </button>
+          </>
+        )}{' '}
+        ·{' '}
+        {guest && confirmLeave ? (
+          // A guest who signs out can't get back in: say so first.
+          <>
+            <span className="auth-message">this guest and its progress will be gone.</span>{' '}
+            <button className="link" onClick={() => supabase.auth.signOut()}>
+              sign out anyway
+            </button>{' '}
+            ·{' '}
+            <button className="link" onClick={() => setConfirmLeave(false)}>
+              stay
+            </button>
+          </>
+        ) : (
+          <button
+            className="link"
+            onClick={() => (guest ? setConfirmLeave(true) : supabase.auth.signOut())}
+          >
+            sign out
+          </button>
+        )}
       </p>
     </div>
   )

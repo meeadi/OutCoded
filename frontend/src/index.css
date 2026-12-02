@@ -2669,3 +2669,58 @@ html[data-fx='off'] .radar-dot {
     gap: 8px;
   }
 }
+
+/* ---------- Guests ---------- */
+.auth-or {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--sub);
+  font-size: 0.75rem;
+  margin-top: 4px;
+}
+
+.auth-or::before,
+.auth-or::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--edge);
+}
+
+.btn-secondary {
+  border: 2px solid var(--edge);
+  border-radius: var(--radius);
+  padding: 9px 14px;
+  color: var(--text);
+  transition: border-color 0.15s ease, color 0.15s ease;
+}
+
+.btn-secondary:hover:not(:disabled) {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.btn-secondary:disabled {
+  opacity: 0.5;
+  cursor: wait;
+}
+
+.auth-fine {
+  color: var(--sub);
+  font-size: 0.75rem;
+  text-align: center;
+}
+
+.guest-tag {
+  display: inline-block;
+  margin-left: 6px;
+  padding: 1px 7px;
+  border-radius: 999px;
+  border: 1px solid var(--edge);
+  color: var(--sub);
+  font-size: 0.7rem;
+  font-weight: 400;
+  vertical-align: middle;
+  letter-spacing: 0.04em;
+}
