@@ -1,4 +1,4 @@
-"""Leaderboard and public player profiles (ranked play only)."""
+"""Leaderboard and public player profiles."""
 
 from datetime import datetime
 
@@ -8,6 +8,7 @@ from pydantic import BaseModel
 
 from app.auth import CurrentUser, get_current_user
 from app.db import get_conn
+from app.topic_stats import skill, strongest_and_weakest
 
 router = APIRouter(tags=["leaderboard"])
 
@@ -53,6 +54,16 @@ class RecentMatch(BaseModel):
     forfeit: bool
 
 
+class TopicStat(BaseModel):
+    id: str
+    name: str
+    answered: int
+    correct: int
+    solved: int  # different questions answered right at least once
+    total: int  # questions in the topic
+    skill: float | None  # performance rating; None until enough answers
+
+
 class PlayerProfile(BaseModel):
     username: str
     rating: float
@@ -63,6 +74,9 @@ class PlayerProfile(BaseModel):
     record: Record
     history: list[RatingPoint]  # oldest first, starting at 1500
     recent: list[RecentMatch]  # newest first
+    topics: list[TopicStat]  # every topic, practice and matches together
+    strongest: str | None  # topic ids; None until two topics have a skill
+    weakest: str | None
 
 
 # One row per player who has played ranked: rating, record and leaderboard rank.
@@ -178,6 +192,9 @@ async def player_profile(
         profile["id"],
     )
 
+    topics = await _topic_stats(conn, profile["id"])
+    strongest, weakest = strongest_and_weakest({t.id: t.skill for t in topics})
+
     return PlayerProfile(
         username=profile["username"],
         rating=profile["rating"],
@@ -204,4 +221,57 @@ async def player_profile(
             )
             for r in recent_rows
         ],
+        topics=topics,
+        strongest=strongest,
+        weakest=weakest,
     )
+
+
+
+async def _topic_stats(conn: asyncpg.Connection, user_id) -> list[TopicStat]:
+    """Every topic with how this player has done in it (practice and matches together)."""
+    rows = await conn.fetch(
+        """
+        with answers as (
+            select q.category, q.id as question_id, q.rating, coalesce(a.is_correct, false) as correct
+            from public.attempts a
+            join public.questions q on q.id = a.question_id
+            where a.user_id = $1 and a.answered_at is not null
+        ),
+        per_topic as (
+            select category,
+                   count(*) as answered,
+                   count(*) filter (where correct) as correct,
+                   count(distinct question_id) filter (where correct) as solved,
+                   avg(rating) as average_rating
+            from answers
+            group by category
+        ),
+        sizes as (
+            select category, count(*) as total
+            from public.questions where status = 'active'
+            group by category
+        )
+        select t.id, t.name,
+               coalesce(p.answered, 0) as answered, coalesce(p.correct, 0) as correct,
+               coalesce(p.solved, 0) as solved, p.average_rating,
+               coalesce(s.total, 0) as total
+        from public.topics t
+        left join per_topic p on p.category = t.id
+        left join sizes s on s.category = t.id
+        order by t.sort_order
+        """,
+        user_id,
+    )
+    return [
+        TopicStat(
+            id=r["id"],
+            name=r["name"],
+            answered=r["answered"],
+            correct=r["correct"],
+            solved=r["solved"],
+            total=r["total"],
+            skill=skill(r["answered"], r["correct"], r["average_rating"]),
+        )
+        for r in rows
+    ]

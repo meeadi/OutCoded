@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react'
-import { api, type PlayerProfile } from '../lib/api'
+import { api, type PlayerProfile, type TopicStat } from '../lib/api'
 import { formatRating } from '../lib/rating'
 import RatingChart from './RatingChart'
+import TopicRadar from './TopicRadar'
 import Loader from './Loader'
 
 type Props = {
@@ -38,6 +39,11 @@ export default function PlayerPage({ username, onOpenPlayer }: Props) {
 
   const { record } = player
   const winRate = record.games ? Math.round((record.wins / record.games) * 100) : null
+  
+  // Topics that have questions (or that this player has answered before).
+  const topics = player.topics.filter((t) => t.total > 0 || t.answered > 0)
+  const rated = topics.filter((t): t is TopicStat & { skill: number } => t.skill !== null)
+  const nameOf = (id: string | null) => player.topics.find((t) => t.id === id)?.name
 
   return (
     <div className="player">
@@ -75,6 +81,56 @@ export default function PlayerPage({ username, onOpenPlayer }: Props) {
         </section>
       ) : (
         <p className="tagline">no ranked matches yet.</p>
+      )}
+
+      {topics.length > 0 && (
+        <section className="player-section">
+          <h3 className="section-title">skills by topic</h3>
+          {rated.length >= 3 ? (
+            <TopicRadar topics={rated} />
+          ) : (
+            <p className="practice-note">
+              5 answers in a topic gives it a skill rating. rate 3 topics to see your skill shape (
+              {rated.length}/3 so far).
+            </p>
+          )}
+          {player.strongest && (
+            <p className="topic-summary">
+              strongest: <strong>{nameOf(player.strongest)}</strong>
+              {player.weakest && (
+                <>
+                  {' '}
+                  · weakest: <strong>{nameOf(player.weakest)}</strong>
+                </>
+              )}
+            </p>
+          )}
+          <div className="topic-list">
+            {topics.map((t) => (
+              <div className="topic-row" key={t.id}>
+                <span className="topic-name">{t.name}</span>
+                <span className="topic-solved" title="different questions answered right">
+                  <span className="topic-bar" aria-hidden="true">
+                    <span style={{ width: `${t.total ? (t.solved / t.total) * 100 : 0}%` }} />
+                  </span>
+                  {t.solved}/{t.total}
+                </span>
+                <span className="topic-accuracy" title="answers right">
+                  {t.answered ? `${Math.round((t.correct / t.answered) * 100)}%` : '—'}
+                </span>
+                <span
+                  className="topic-skill"
+                  title={t.skill === null ? `${5 - Math.min(t.answered, 5)} more to rate` : 'skill'}
+                >
+                  {t.skill === null ? '—' : Math.round(t.skill)}
+                </span>
+              </div>
+            ))}
+          </div>
+          <p className="chart-caption">
+            solved · accuracy · skill (rated like the questions you beat)
+          </p>
+        </section>
       )}
 
       {player.recent.length > 0 && (

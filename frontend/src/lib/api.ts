@@ -67,6 +67,16 @@ export type Leaderboard = {
   your_games: number
 }
 
+export type TopicStat = {
+  id: string
+  name: string
+  answered: number
+  correct: number
+  solved: number // different questions answered right at least once
+  total: number // questions in the topic
+  skill: number | null // performance rating in this topic; null until 5 answers
+}
+
 export type PlayerProfile = {
   username: string
   rating: number
@@ -85,6 +95,9 @@ export type PlayerProfile = {
     score_opponent: number
     forfeit: boolean
   }[]
+  topics: TopicStat[] // every topic, practice and matches together
+  strongest: string | null // topic ids; null until two topics have a skill
+  weakest: string | null
 }
 
 // An error from our backend, carrying its HTTP status and readable message.
