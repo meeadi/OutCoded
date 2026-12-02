@@ -4,6 +4,7 @@ import { finishingSignup } from '../lib/guest'
 import { savedSession, type PracticeSettings } from '../lib/practice'
 import { supabase } from '../lib/supabase'
 import CodeOff from './CodeOff'
+import CodeOffHub from './CodeOffHub'
 import Leaderboard from './Leaderboard'
 import LoadingScreen from './LoadingScreen'
 import Menu from './Menu'
@@ -11,6 +12,7 @@ import PlayerPage from './PlayerPage'
 import Practice from './Practice'
 import PracticeHub from './PracticeHub'
 import Queue from './Queue'
+import Room from './Room'
 import SaveProgress from './SaveProgress'
 import type { NavState, NavTarget } from './SideMenu'
 import UsernamePicker from './UsernamePicker'
@@ -26,25 +28,34 @@ type Mode =
   | { kind: 'hub' } // practice: pick topics, difficulty and mode
   | { kind: 'practice'; settings: PracticeSettings }
   | { kind: 'queue' }
-  | { kind: 'codeoff'; code: string }
+  | { kind: 'codeoff'; code: string } // a 1v1 match
+  | { kind: 'codeoffs' } // choose: vs a friend, host a room, join a room
+  | { kind: 'room'; code: string }
   | { kind: 'leaderboard' }
   | { kind: 'player'; username: string }
   | { kind: 'save'; reason: 'ranked' | null; step: 'email' | 'password' } // guest -> full account
 
-// An invite link looks like ...?match=abc123. A refresh mid-practice goes back to it.
+// Invite links look like ...?match=abc123 or ...?room=abc123. A refresh mid-practice goes back to it.
 function initialMode(): Mode {
-  const code = new URLSearchParams(window.location.search).get('match')
-  if (code) return { kind: 'codeoff', code }
+  const params = new URLSearchParams(window.location.search)
+  const match = params.get('match')
+  if (match) return { kind: 'codeoff', code: match }
+  const room = params.get('room')
+  if (room) return { kind: 'room', code: room.toLowerCase() }
   const saved = savedSession()
   return saved ? { kind: 'practice', settings: saved.settings } : { kind: 'menu' }
 }
 
-function setMatchInUrl(code: string | null) {
+// Keep the address bar on the current match or room, so a refresh (or sharing it) gets back in.
+function setInviteInUrl(kind: 'match' | 'room' | null, code?: string) {
   const url = new URL(window.location.href)
-  if (code) url.searchParams.set('match', code)
-  else url.searchParams.delete('match')
+  url.searchParams.delete('match')
+  url.searchParams.delete('room')
+  if (kind && code) url.searchParams.set(kind, code)
   window.history.replaceState(null, '', url)
 }
+
+const setMatchInUrl = (code: string | null) => setInviteInUrl(code ? 'match' : null, code ?? '')
 
 // Loads the player's profile. New players pick a name first, then they can play.
 export default function Home({ effects, navigateRef, onNavState }: Props) {
@@ -99,6 +110,25 @@ export default function Home({ effects, navigateRef, onNavState }: Props) {
     setMode({ kind: 'player', username })
   }, [])
 
+  const joinRoom = useCallback((code: string) => {
+    setInviteInUrl('room', code)
+    setMode({ kind: 'room', code })
+  }, [])
+
+  // Hosting: the room opens straight away; settings can be changed in its lobby.
+  async function hostRoom() {
+    setCreating(true)
+    setError(null)
+    try {
+      const { code } = await api.createRoom()
+      joinRoom(code)
+    } catch (e) {
+      setError(e instanceof Error ? e.message : String(e))
+    } finally {
+      setCreating(false)
+    }
+  }
+
   async function startFriendMatch() {
     setCreating(true)
     setError(null)
@@ -120,7 +150,10 @@ export default function Home({ effects, navigateRef, onNavState }: Props) {
         setMatchInUrl(null)
         setMode({ kind: 'hub' })
       } else if (target === 'ranked') findRanked()
-      else if (target === 'friend') startFriendMatch()
+      else if (target === 'codeoff') {
+        setMatchInUrl(null)
+        setMode({ kind: 'codeoffs' })
+      }
       else if (target === 'leaderboard') {
         setMatchInUrl(null)
         setMode({ kind: 'leaderboard' })
@@ -138,6 +171,8 @@ export default function Home({ effects, navigateRef, onNavState }: Props) {
           : null
         : mode.kind === 'codeoff' || mode.kind === 'save'
           ? null
+            : mode.kind === 'codeoffs' || mode.kind === 'room'
+            ? 'codeoff'
           : mode.kind === 'hub' || mode.kind === 'practice'
             ? 'practice'
             : mode.kind
@@ -178,7 +213,10 @@ export default function Home({ effects, navigateRef, onNavState }: Props) {
               guest={guest}
               onPractice={() => setMode({ kind: 'hub' })}
               onRanked={findRanked}
-              onFriend={startFriendMatch}
+              onCodeOff={() => {
+                setError(null)
+                setMode({ kind: 'codeoffs' })
+              }}
               onLeaderboard={() => setMode({ kind: 'leaderboard' })}
               busy={creating}
             />
@@ -208,6 +246,26 @@ export default function Home({ effects, navigateRef, onNavState }: Props) {
         )}
         {mode.kind === 'save' && (
           <SaveProgress reason={mode.reason} step={mode.step} onDone={goToMenu} onBack={goToMenu} />
+        )}
+        {mode.kind === 'codeoffs' && (
+          <CodeOffHub
+            busy={creating}
+            error={error}
+            onFriend={startFriendMatch}
+            onHost={hostRoom}
+            onJoin={joinRoom}
+            onBack={goToMenu}
+          />
+        )}
+        {mode.kind === 'room' && (
+          <Room
+            // A new room means a fresh connection and fresh state.
+            key={mode.code}
+            code={mode.code}
+            effects={effects}
+            onExit={goToMenu}
+            onHostAnother={hostRoom}
+          />
         )}
         {mode.kind === 'codeoff' && (
           <CodeOff

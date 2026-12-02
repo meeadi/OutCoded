@@ -112,6 +112,14 @@ export class ApiError extends Error {
   }
 }
 
+export type RoomInfo = {
+  code: string
+  host: string
+  status: 'lobby' | 'playing' | 'finished' | 'abandoned'
+  players: number
+  max_players: number
+}
+
 // Every request carries the player's sign-in token so the backend knows who they are.
 async function request<T>(method: 'GET' | 'POST' | 'PUT', path: string, body?: unknown): Promise<T> {
   const { data } = await supabase.auth.getSession()
@@ -163,6 +171,8 @@ export const api = {
     request<AnswerResult>('POST', '/solo/answer', { attempt_id: attemptId, choice, away_ms: awayMs }),
   createMatch: () => request<{code: string} > ('POST', '/matches'),
   leaderboard: () => request<Leaderboard>('GET', '/leaderboard'),
+  createRoom: () => request<{ code: string }>('POST', '/rooms'),
+  roomInfo: (code: string) => request<RoomInfo>('GET', `/rooms/${encodeURIComponent(code)}`),
   player: (username: string) =>
     request<PlayerProfile>('GET', `/players/${encodeURIComponent(username)}`),
 }

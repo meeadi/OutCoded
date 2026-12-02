@@ -67,6 +67,9 @@ export default function AuthForm({ notice = null }: { notice?: string | null }) 
     setBusy(false)
   }
 
+  // Scanned a room's QR code: joining as a guest is the quickest way in, so it comes first.
+  const roomInvite = new URLSearchParams(window.location.search).has('room')
+
   const submitLabel =
     mode === 'signin' ? 'sign in' : mode === 'signup' ? 'sign up' : 'send reset link'
 
@@ -74,6 +77,15 @@ export default function AuthForm({ notice = null }: { notice?: string | null }) 
     <form className="auth" onSubmit={handleSubmit}>
       <h2 className="auth-title">{TITLES[mode]}</h2>
 
+      {roomInvite && mode !== 'forgot' && (
+        <>
+          <button type="button" className="btn-primary" onClick={playAsGuest} disabled={busy}>
+            join as a guest
+          </button>
+          <p className="auth-fine">just pick a name. or sign in below to play as yourself.</p>
+          <p className="auth-or">or</p>
+        </>
+      )}
       <input
         type="email"
         placeholder="email"
@@ -117,7 +129,7 @@ export default function AuthForm({ notice = null }: { notice?: string | null }) 
         {mode === 'signin' ? 'new here? create an account' : 'have an account? sign in'}
       </button>
 
-      {mode !== 'forgot' && (
+      {mode !== 'forgot' && !roomInvite && (
         <>
           <p className="auth-or">or</p>
           <button type="button" className="btn-secondary" onClick={playAsGuest} disabled={busy}>

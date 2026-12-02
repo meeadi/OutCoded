@@ -2724,3 +2724,442 @@ html[data-fx='off'] .radar-dot {
   vertical-align: middle;
   letter-spacing: 0.04em;
 }
+
+/* ---------- Rooms ---------- */
+.join-room {
+  cursor: default;
+}
+
+.join-room .name-row {
+  grid-column: 2;
+  margin-top: 8px;
+}
+
+/* A form inside a card: no hover lift while typing. */
+.mode.join-room:hover {
+  transform: none;
+}
+
+.join-room input {
+  font: inherit;
+  color: var(--text);
+  background: var(--bg); /* a shade darker than the card it sits on */
+  border: 2px solid var(--edge);
+  border-radius: var(--radius);
+  padding: 9px 12px;
+  outline: none;
+  text-transform: uppercase;
+  letter-spacing: 0.15em;
+  transition: border-color 0.15s ease;
+}
+
+.join-room input:focus {
+  border-color: var(--accent);
+}
+
+.join-room input::placeholder {
+  color: var(--sub);
+  text-transform: none;
+  letter-spacing: normal;
+}
+
+/* Host lobby: join details on the left, players and settings on the right. */
+.room-lobby {
+  width: 100%;
+  display: grid;
+  grid-template-columns: minmax(240px, 300px) 1fr;
+  gap: 32px;
+  align-items: start;
+}
+
+.room-join {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 20px;
+  background: var(--surface);
+  border: 2px solid var(--edge);
+  border-radius: calc(var(--radius) + 2px);
+  box-shadow: var(--lift);
+}
+
+.qr {
+  background: #fff;
+  border-radius: var(--radius);
+  padding: 8px;
+  box-sizing: content-box;
+}
+
+.qr img {
+  display: block;
+}
+
+.room-code {
+  font-size: 2.6rem;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  color: var(--accent);
+  text-shadow: var(--glow);
+  line-height: 1.1;
+}
+
+.room-url {
+  color: var(--sub);
+  font-size: 0.8rem;
+  word-break: break-all;
+  text-align: center;
+}
+
+.room-side {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.room-side .auth-title,
+.room-side .practice-label {
+  text-align: left;
+}
+
+.room-max {
+  color: var(--sub);
+  font-weight: 400;
+  font-size: 0.9rem;
+}
+
+.room-players {
+  max-height: 180px;
+  overflow-y: auto;
+}
+
+.chip.away {
+  opacity: 0.45;
+}
+
+.kick {
+  color: var(--sub);
+  font-size: 0.95rem;
+  line-height: 1;
+  padding: 0 2px;
+}
+
+.kick:hover {
+  color: var(--wrong);
+}
+
+.segmented.four {
+  grid-template-columns: repeat(4, 1fr);
+}
+
+.stepper {
+  display: inline-flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.stepper button {
+  width: 36px;
+  height: 36px;
+  border-radius: var(--radius);
+  background: var(--surface);
+  border: 2px solid var(--edge);
+  font-size: 1.1rem;
+}
+
+.stepper button:not(:disabled):hover {
+  border-color: var(--accent);
+}
+
+.stepper button:disabled {
+  opacity: 0.4;
+}
+
+.stepper-value {
+  min-width: 2ch;
+  text-align: center;
+  font-size: 1.3rem;
+  font-weight: 700;
+}
+
+/* Playing */
+.room-bar {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  color: var(--sub);
+  font-size: 0.85rem;
+}
+
+.room-bar-code {
+  letter-spacing: 0.08em;
+}
+
+.answered-bar {
+  height: 4px;
+  border-radius: 2px;
+  background: var(--surface);
+  overflow: hidden;
+}
+
+.answered-bar > div {
+  height: 100%;
+  background: var(--accent);
+  transition: width 0.3s ease;
+}
+
+.room-host-play {
+  width: 100%;
+  max-width: 860px;
+  text-align: left;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+/* On the big screen, the question should read from the back of the room. */
+.room-host-question .prompt {
+  font-size: 1.6rem;
+}
+
+.room-host-question .code {
+  font-size: 1.05rem;
+}
+
+.room-host-question .option {
+  font-size: 1.1rem;
+}
+
+.room-reveal {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.picks {
+  display: grid;
+  gap: 6px;
+}
+
+.pick {
+  display: grid;
+  grid-template-columns: auto 1fr 3ch;
+  align-items: center;
+  gap: 10px;
+}
+
+.pick-bar {
+  height: 14px;
+  border-radius: 7px;
+  background: var(--surface);
+  overflow: hidden;
+}
+
+.pick-bar > div {
+  height: 100%;
+  background: var(--sub);
+  opacity: 0.6;
+  animation: pick-grow 0.6s ease-out backwards;
+  transform-origin: left;
+}
+
+.pick.right .pick-bar > div {
+  background: var(--correct);
+  opacity: 1;
+}
+
+.pick-count {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+@keyframes pick-grow {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+.room-controls {
+  color: var(--sub);
+  font-size: 0.85rem;
+  text-align: center;
+}
+
+.link.danger {
+  color: var(--wrong);
+}
+
+/* Standings */
+.standings {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.standing {
+  text-align: left;
+  display: grid;
+  grid-template-columns: 3ch 1fr auto 6ch auto;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 10px;
+  border-radius: var(--radius);
+  font-variant-numeric: tabular-nums;
+}
+
+.standing:nth-child(odd) {
+  background: var(--surface);
+}
+
+.standing.me {
+  outline: 2px solid var(--accent);
+}
+
+.standing.away {
+  opacity: 0.5;
+}
+
+.standing-place {
+  color: var(--sub);
+}
+
+.standing-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.standing-away {
+  color: var(--sub);
+  font-size: 0.75rem;
+}
+
+.standing-gain {
+  color: var(--correct);
+  font-size: 0.8rem;
+  grid-column: 3;
+}
+
+.standing-score {
+  grid-column: 4;
+  text-align: right;
+  font-weight: 700;
+}
+
+/* Players */
+.room-wait {
+  text-align: center;
+}
+
+.room-you {
+  font-size: 1.8rem;
+  color: var(--accent);
+}
+
+.room-play .room-bar {
+  font-weight: 700;
+}
+
+.room-place {
+  color: var(--text);
+  font-weight: 700;
+}
+
+/* The end */
+.room-over {
+  width: 100%;
+  max-width: 560px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 18px;
+}
+
+.room-over .standings {
+  width: 100%;
+}
+
+.podium {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+  margin-top: 8px;
+}
+
+.podium-step {
+  flex: 0 1 150px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+  animation: fade-up 0.5s ease-out backwards;
+}
+
+.podium-step.p1 {
+  animation-delay: 0.5s;
+}
+
+.podium-step.p2 {
+  animation-delay: 0.25s;
+}
+
+.podium-name {
+  font-weight: 700;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.podium-score {
+  color: var(--sub);
+  font-size: 0.8rem;
+}
+
+.podium-block {
+  width: 100%;
+  display: grid;
+  place-items: center;
+  border-radius: var(--radius) var(--radius) 0 0;
+  background: var(--surface);
+  border: 2px solid var(--edge);
+  border-bottom: none;
+  font-size: 1.6rem;
+  font-weight: 700;
+  color: var(--sub);
+}
+
+.podium-step.p1 .podium-block {
+  height: 120px;
+  border-color: var(--accent);
+  color: var(--accent);
+  box-shadow: var(--glow);
+}
+
+.podium-step.p2 .podium-block {
+  height: 85px;
+}
+
+.podium-step.p3 .podium-block {
+  height: 60px;
+}
+
+@media (max-width: 720px) {
+  .room-lobby {
+    grid-template-columns: 1fr;
+  }
+
+  .segmented.four {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .room-host-question .prompt {
+    font-size: 1.25rem;
+  }
+}

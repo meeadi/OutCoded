@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 
-export type NavTarget = 'menu' | 'practice' | 'ranked' | 'friend' | 'leaderboard' | 'profile'
+export type NavTarget = 'menu' | 'practice' | 'ranked' | 'codeoff' | 'leaderboard' | 'profile'
 
 export type NavState = {
   current: NavTarget | null // the screen you're on, highlighted in the menu
@@ -11,7 +11,7 @@ const ITEMS: { id: NavTarget; label: string; hint: string }[] = [
   { id: 'menu', label: 'menu', hint: 'back to the start' },
   { id: 'practice', label: 'practice', hint: 'pick topics, modes, your pace' },
   { id: 'ranked', label: 'ranked code-off', hint: 'rating on the line' },
-  { id: 'friend', label: 'code-off a friend', hint: 'send a link' },
+  { id: 'codeoff', label: 'code-off', hint: 'a friend, or a whole room' },
   { id: 'leaderboard', label: 'leaderboard', hint: "who's cracked" },
   { id: 'profile', label: 'my profile', hint: 'your rating history' },
 ]

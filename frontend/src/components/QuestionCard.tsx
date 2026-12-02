@@ -7,6 +7,7 @@ type Props = {
   roundKey: string // changes for every new question, which restarts the timer
   running: boolean // the timer drains while this is true
   timed?: boolean // false: no timer at all (zen practice, blitz has its own clock)
+  elapsedMs?: number // time already gone when the card appears (rejoining mid-question)
   picked: number | null // position the player chose, if any
   correctChoice: number | null // set once the answer is revealed
   disabled: boolean
@@ -19,6 +20,7 @@ export default function QuestionCard({
   roundKey,
   running,
   timed = true,
+  elapsedMs = 0,
   picked,
   correctChoice,
   disabled,
@@ -26,6 +28,7 @@ export default function QuestionCard({
 }: Props) {
   const playState = running ? 'running' : 'paused'
   const panicAt = Math.max(0, question.time_limit_s - 5)
+  const gone = elapsedMs / 1000 // a negative delay starts an animation partway through
   const calibrated = question.rating_deviation <= CALIBRATED_RD
 
   function optionClass(index: number) {
@@ -46,13 +49,13 @@ export default function QuestionCard({
       <div
         key={roundKey}
         className="timer"
-        style={{ animationDelay: `${panicAt}s`, animationPlayState: playState }}
+        style={{ animationDelay: `${panicAt - gone}s`, animationPlayState: playState }}
       >
         <div
           className="timer-fill"
           style={{
             animationDuration: `${question.time_limit_s}s, 0.3s`,
-            animationDelay: `0s, ${panicAt}s`,
+            animationDelay: `${-gone}s, ${panicAt - gone}s`,
             animationPlayState: `${playState}, ${playState}`,
           }}
           onAnimationEnd={(e) => {

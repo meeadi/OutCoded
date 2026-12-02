@@ -11,7 +11,10 @@ export default function Landing({ animate, onEnter }: Props) {
   const [ready, setReady] = useState(!animate)
   const showButton = useCallback(() => setReady(true), [])
   // Invite links get their own line: someone's waiting for you.
-  const [invited] = useState(() => new URLSearchParams(window.location.search).has('match'))
+  const [invited] = useState(() => {
+    const params = new URLSearchParams(window.location.search)
+    return params.has('match') ? 'match' : params.has('room') ? 'room' : null
+  })
 
   useEffect(() => {
     if (!ready) return
@@ -28,9 +31,11 @@ export default function Landing({ animate, onEnter }: Props) {
         <TypedLogo animate={animate} onDone={showButton} />
       </h2>
       <p className="landing-tagline">
-        {invited
+        {invited === 'match'
           ? "you've been challenged to a code-off."
-          : 'predict the output. outcode your friends.'}
+          : invited === 'room'
+            ? "you've been invited to a room. pick a name and you're in."
+            : 'predict the output. outcode your friends.'}
       </p>
       <button
         className="btn-primary dive-in"

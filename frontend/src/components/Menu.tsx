@@ -7,7 +7,7 @@ type Props = {
   guest: boolean // guests see ranked, but it asks them to sign up
   onPractice: () => void
   onRanked: () => void
-  onFriend: () => void
+  onCodeOff: () => void
   onLeaderboard: () => void
   busy: boolean
 }
@@ -18,11 +18,11 @@ export default function Menu({
   guest,
   onPractice,
   onRanked,
-  onFriend,
+  onCodeOff,
   onLeaderboard,
   busy,
 }: Props) {
-  // Keyboard: 1 practice, 2 ranked, 3 friend, 4 leaderboard.
+  // Keyboard: 1 practice, 2 ranked, 3 code-off, 4 leaderboard.
   useEffect(() => {
     function onKey(event: KeyboardEvent) {
       if (busy) return
@@ -30,12 +30,12 @@ export default function Menu({
       if (['1', '2', '3', '4'].includes(event.key)) event.preventDefault()
       if (event.key === '1') onPractice()
       if (event.key === '2') onRanked()
-      if (event.key === '3') onFriend()
+      if (event.key === '3') onCodeOff()
       if (event.key === '4') onLeaderboard()
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
-  }, [onPractice, onRanked, onFriend, onLeaderboard, busy])
+  }, [onPractice, onRanked, onCodeOff, onLeaderboard, busy])
 
   return (
     <div className="menu">
@@ -60,10 +60,10 @@ export default function Menu({
             : 'get matched with someone your level. rating on the line.'}
         </span>
       </button>
-      <button className="mode" onClick={onFriend} disabled={busy}>
+      <button className="mode" onClick={onCodeOff} disabled={busy}>
         <span className="option-key">3</span>
-        <span className="mode-name">code-off a friend</span>
-        <span className="mode-desc">send a link. 5 rounds. no rating, just bragging rights.</span>
+        <span className="mode-name">code-off</span>
+        <span className="mode-desc">a friend, a whole room. host one for your club.</span>
       </button>
       <button className="mode small" onClick={onLeaderboard} disabled={busy}>
         <span className="option-key">4</span>
