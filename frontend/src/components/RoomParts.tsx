@@ -1,4 +1,4 @@
-import type { Standing } from '../lib/room'
+import type { Standing, TeamScore } from '../lib/room'
 
 // Pieces shared by the host's and the players' room screens.
 
@@ -23,6 +23,7 @@ export function Standings({ standings, you, limit, onKick }: StandingsProps) {
         >
           <span className="standing-place">{s.place}</span>
           <span className="standing-name">
+            {s.team !== null && <span className={`team-dot team-${s.team}`} aria-hidden="true" />}
             {s.username}
             {!s.connected && <span className="standing-away"> away</span>}
           </span>
@@ -43,6 +44,39 @@ export function Standings({ standings, you, limit, onKick }: StandingsProps) {
         </li>
       ))}
     </ol>
+  )
+}
+
+// Team battle: tabs on the left, spaces on the right. Each side's width is its share
+// of the two averages, so the bar leans towards whoever's ahead.
+export function TeamBar({ teams, mine }: { teams: TeamScore[]; mine?: 0 | 1 | null }) {
+  const [tabs, spaces] = teams
+  const sum = tabs.score + spaces.score
+  const share = sum ? (tabs.score / sum) * 100 : 50
+  return (
+    <div
+      className="team-bar"
+      aria-label={`${tabs.name} ${tabs.score}, ${spaces.name} ${spaces.score}`}
+    >
+      <div className="team-bar-labels">
+        {teams.map((t) => (
+          <span
+            key={t.team}
+            className={`team-label team-${t.team} ${mine === t.team ? 'mine' : ''}`}
+          >
+            <strong>{t.name}</strong> {t.score}
+            <span className="team-members">
+              {t.members} {t.members === 1 ? 'player' : 'players'}
+              {mine === t.team && ' · you'}
+            </span>
+          </span>
+        ))}
+      </div>
+      <div className="team-bar-track">
+        <div className="team-bar-fill team-0" style={{ width: `${share}%` }} />
+        <div className="team-bar-fill team-1" style={{ width: `${100 - share}%` }} />
+      </div>
+    </div>
   )
 }
 

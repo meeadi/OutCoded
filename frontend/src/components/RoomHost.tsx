@@ -1,10 +1,10 @@
 import { useEffect, useState } from 'react'
 import { useNow } from '../hooks/useNow'
 import { api, type PracticeTopic } from '../lib/api'
-import { roomLink, secondsUntil, type Difficulty, type RoomState } from '../lib/room'
+import { roomLink, secondsUntil, teamResult, type Difficulty, type RoomSettings, type RoomState, type Standing, } from '../lib/room'
 import QrCode from './QrCode'
 import QuestionCard from './QuestionCard'
-import { Countdown, Podium, Standings } from './RoomParts'
+import { Countdown, Podium, Standings, TeamBar } from './RoomParts'
 
 type Props = {
   code: string
@@ -59,12 +59,13 @@ export default function RoomHost({ code, state, send, onExit, onHostAnother }: P
     const { over } = state
     return (
       <div className="room-over">
-        <h2 className="over-title">that's a wrap</h2>
+        <h2 className="over-title">{over.teams ? teamResult(over.teams) : "that's a wrap"}</h2>
         <p className="over-subtitle">
           {over.rounds_played} of {over.of} questions
           {over.ended_early && ' · ended early'}
           {over.note && ` · ${over.note}`}
         </p>
+        {over.teams && <TeamBar teams={over.teams} />}
         <Podium standings={over.standings} />
         <Standings standings={over.standings} />
         <button className="btn-primary" onClick={onHostAnother}>
@@ -158,7 +159,7 @@ export default function RoomHost({ code, state, send, onExit, onHostAnother }: P
               </div>
             ))}
           </div>
-          <p className="explanation">{reveal.explanation}</p>
+          {reveal.teams && <TeamBar teams={reveal.teams} />}
           <Standings standings={reveal.standings} limit={10} onKick={kick} />
           <p className="next-note">
             {reveal.round < reveal.of
@@ -193,6 +194,10 @@ function HostLobby({
   const link = roomLink(code)
   const settings = state.settings
   const connected = state.players.filter((p) => p.connected).length
+  const teams = settings?.mode === 'teams'
+  // Team battle can't start with a side nobody's on.
+  const emptyTeam =
+    teams && [0, 1].some((t) => !state.players.some((p) => p.connected && p.team === t))
 
   useEffect(() => {
     let cancelled = false
@@ -205,10 +210,11 @@ function HostLobby({
     }
   }, [])
 
-  function change(next: Partial<{ topics: string[]; difficulty: Difficulty; rounds: number }>) {
+  function change(next: Partial<Omit<RoomSettings, 'available'>>) {
     if (!settings) return
     send({
       type: 'settings',
+      mode: settings.mode,
       topics: settings.topics,
       difficulty: settings.difficulty,
       rounds: settings.rounds,
@@ -259,26 +265,67 @@ function HostLobby({
             <span>.</span>
             <span>.</span>
           </p>
+        ) : teams ? (
+          <>
+            <div className="team-columns">
+              {([0, 1] as const).map((t) => {
+                const members = state.players.filter((p) => p.team === t)
+                return (
+                  <div key={t} className={`team-column team-${t}`}>
+                    <p className="team-column-head">
+                      <span className={`team-dot team-${t}`} aria-hidden="true" />
+                      {state.teams?.[t].name ?? (t === 0 ? 'tabs' : 'spaces')}{' '}
+                      <span className="room-max">{members.length}</span>
+                    </p>
+                    <div className="chips room-players">
+                      {members.map((p) => (
+                        <PlayerChip
+                          key={p.username}
+                          player={p}
+                          onKick={onKick}
+                          // One click sends them to the other side.
+                          onMove={() => send({ type: 'move', username: p.username, team: 1 - t })}
+                        />
+                      ))}
+                    </div>
+                  </div>
+                )
+              })}
+            </div>
+            <button className="link" onClick={() => send({ type: 'balance' })}>
+              auto-balance teams
+            </button>
+          </>
         ) : (
           <div className="chips room-players">
             {state.players.map((p) => (
-              <span key={p.username} className={`chip ${p.connected ? '' : 'away'}`}>
-                {p.username}
-                <button
-                  className="kick"
-                  onClick={() => onKick(p.username)}
-                  title={`remove ${p.username}`}
-                  aria-label={`remove ${p.username}`}
-                >
-                  ×
-                </button>
-              </span>
+              <PlayerChip key={p.username} player={p} onKick={onKick} />
             ))}
           </div>
         )}
 
         {settings && (
           <>
+            <div className="practice-section">
+              <p className="practice-label">mode</p>
+              <div className="segmented">
+                <button
+                  className={settings.mode === 'ffa' ? 'on' : ''}
+                  onClick={() => change({ mode: 'ffa' })}
+                >
+                  <span className="segment-name">free-for-all</span>
+                  <span className="segment-hint">everyone for themselves</span>
+                </button>
+                <button
+                  className={settings.mode === 'teams' ? 'on' : ''}
+                  onClick={() => change({ mode: 'teams' })}
+                >
+                  <span className="segment-name">team battle</span>
+                  <span className="segment-hint">tabs vs spaces</span>
+                </button>
+              </div>
+            </div>
+
             <div className="practice-section">
               <p className="practice-label">topics</p>
               <div className="chips">
@@ -349,9 +396,13 @@ function HostLobby({
         <button
           className="btn-primary practice-start"
           onClick={() => send({ type: 'start' })}
-          disabled={connected === 0 || settings?.available === 0}
+          disabled={connected === 0 || settings?.available === 0 || emptyTeam}
         >
-          {connected === 0 ? 'waiting for players' : 'start (enter)'}
+          {connected === 0
+            ? 'waiting for players'
+            : emptyTeam
+              ? 'each team needs a player'
+              : 'start (enter)'}
         </button>
         {state.notice && <p className="auth-message">{state.notice}</p>}
         <button className="link" onClick={onExit}>
@@ -359,5 +410,41 @@ function HostLobby({
         </button>
       </section>
     </div>
+  )
+}
+
+
+// A player in the host's lobby: remove them, or (team battle) move them across.
+function PlayerChip({
+  player,
+  onKick,
+  onMove,
+}: {
+  player: Standing
+  onKick: (username: string) => void
+  onMove?: () => void
+}) {
+  return (
+    <span className={`chip ${player.connected ? '' : 'away'}`}>
+      {onMove ? (
+        <button
+          className="chip-move"
+          onClick={onMove}
+          title={`move ${player.username} to the other team`}
+        >
+          {player.username} ⇄
+        </button>
+      ) : (
+        player.username
+      )}
+      <button
+        className="kick"
+        onClick={() => onKick(player.username)}
+        title={`remove ${player.username}`}
+        aria-label={`remove ${player.username}`}
+      >
+        ×
+      </button>
+    </span>
   )
 }

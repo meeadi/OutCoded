@@ -12,7 +12,7 @@ type Props = {
 
 // A room: the host's big screen or a player's phone, depending on who you are.
 export default function Room({ code, effects, onExit, onHostAnother }: Props) {
-  const { state, reconnecting, send, answer, leave } = useRoom(code)
+  const { state, reconnecting, send, answer, leave, chooseTeam } = useRoom(code)
 
   if (state.phase === 'closed') {
     return (
@@ -47,6 +47,7 @@ export default function Room({ code, effects, onExit, onHostAnother }: Props) {
           state={state}
           effects={effects}
           answer={answer}
+          onTeam={chooseTeam}
           onLeave={() => {
             leave()
             onExit()

@@ -91,5 +91,8 @@ export function useRoom(code: string) {
   // Leaving on purpose (players): drop out of the lobby, or the game, right away.
   const leave = useCallback(() => send({ type: 'leave' }), [send])
 
-  return { state, reconnecting, send, answer, leave }
+  // Team battle: pick a side in the lobby.
+  const chooseTeam = useCallback((team: 0 | 1) => send({ type: 'team', team }), [send])
+
+  return { state, reconnecting, send, answer, leave, chooseTeam }
 }

@@ -2,26 +2,37 @@ import { useEffect, useRef } from 'react'
 import { useAwayTimer } from '../hooks/useAwayTimer'
 import { useNow } from '../hooks/useNow'
 import { celebrate, punish, sparkle, victory } from '../lib/effects'
-import { ordinal, secondsUntil, type RoomState } from '../lib/room'
+import { ordinal, secondsUntil, teamResult, type RoomState } from '../lib/room'
 import QuestionCard from './QuestionCard'
-import { Countdown, Podium, Standings } from './RoomParts'
+import { Countdown, Podium, Standings, TeamBar } from './RoomParts'
 
 type Props = {
   code: string
   state: RoomState
   effects: boolean
   answer: (choice: number | null, awayMs: number) => void
+  onTeam: (team: 0 | 1) => void // team battle: pick a side in the lobby
   onLeave: () => void
   onExit: () => void
 }
 
 // What a player sees, on their phone: the question, then how they did and where they stand.
-export default function RoomPlayer({ code, state, effects, answer, onLeave, onExit }: Props) {
+export default function RoomPlayer({
+  code,
+  state,
+  effects,
+  answer,
+  onTeam,
+  onLeave,
+  onExit,
+}: Props) {
   const now = useNow(state.phase === 'starting' || state.phase === 'reveal')
   const away = useAwayTimer()
   const streak = useRef(0)
   const playing = state.players.filter((p) => p.connected).length
   const me = state.players.find((p) => p.username === state.you)
+  const myTeam = me?.team ?? null
+  const teamName = (t: 0 | 1) => state.teams?.[t].name ?? (t === 0 ? 'tabs' : 'spaces')
 
   // A new question: start counting time spent in another tab from zero.
   const roundNumber = state.round?.round
@@ -45,10 +56,14 @@ export default function RoomPlayer({ code, state, effects, answer, onLeave, onEx
     else if (streak.current >= 3) celebrate(streak.current)
     else sparkle()
   }, [state.reveal])
-  const finalPlace = state.phase === 'over' ? me?.place : undefined
+  // Confetti for the podium, or (team battle) only for the winning team.
+  const ended = state.phase === 'over' ? state.over : null
+  const won = ended?.teams
+    ? myTeam !== null && ended.teams[myTeam].place === 1
+    : !!me && me.place <= 3
   useEffect(() => {
-    if (finalPlace && finalPlace <= 3 && effectsRef.current) victory()
-  }, [finalPlace])
+    if (won && effectsRef.current) victory()
+  }, [won])
 
   // Keyboard: 1-4 to answer.
   const canAnswer = state.phase === 'question' && !state.locked && state.round !== null
@@ -81,13 +96,41 @@ export default function RoomPlayer({ code, state, effects, answer, onLeave, onEx
         <p className="picker-hint">
           {playing} {playing === 1 ? 'player' : 'players'} here · room {code.toUpperCase()}
         </p>
-        <div className="chips room-players">
-          {state.players.map((p) => (
-            <span key={p.username} className={`chip ${p.username === state.you ? 'on' : ''}`}>
-              {p.username}
-            </span>
-          ))}
-        </div>
+        {state.settings?.mode === 'teams' ? (
+          // Team battle: tap a side to join it.
+          <div className="team-pick">
+            {([0, 1] as const).map((t) => {
+              const members = state.players.filter((p) => p.team === t)
+              return (
+                <button
+                  key={t}
+                  className={`team-card team-${t} ${myTeam === t ? 'on' : ''}`}
+                  onClick={() => onTeam(t)}
+                  aria-pressed={myTeam === t}
+                >
+                  <span className="team-card-name">{teamName(t)}</span>
+                  <span className="team-card-count">
+                    {members.length} {members.length === 1 ? 'player' : 'players'}
+                  </span>
+                  <span className="team-card-hint">
+                    {myTeam === t ? "you're here" : 'tap to join'}
+                  </span>
+                  <span className="team-card-names">
+                    {members.map((p) => p.username).join(', ')}
+                  </span>
+                </button>
+              )
+            })}
+          </div>
+        ) : (
+          <div className="chips room-players">
+            {state.players.map((p) => (
+              <span key={p.username} className={`chip ${p.username === state.you ? 'on' : ''}`}>
+                {p.username}
+              </span>
+            ))}
+          </div>
+        )}
         {leaveButton}
       </div>
     )
@@ -107,12 +150,19 @@ export default function RoomPlayer({ code, state, effects, answer, onLeave, onEx
     return (
       <div className="room-over">
         <h2 className="over-title">
-          {me.place === 1 ? 'you outcoded everyone' : `you finished ${ordinal(me.place)}`}
+          {over.teams
+            ? teamResult(over.teams)
+            : me.place === 1
+              ? 'you outcoded everyone'
+              : `you finished ${ordinal(me.place)}`}
         </h2>
         <p className="over-subtitle">
+          {over.teams && myTeam !== null && `you were on ${teamName(myTeam)} · `}
+          {over.teams && `you finished ${ordinal(me.place)} · `}
           {me.score} points · {over.standings.length} players
           {over.ended_early && ' · the host ended it early'}
         </p>
+        {over.teams && <TeamBar teams={over.teams} mine={myTeam} />}
         <Podium standings={over.standings} />
         <Standings standings={over.standings} you={state.you} limit={10} />
         <button className="btn-primary" onClick={onExit}>
@@ -151,6 +201,12 @@ export default function RoomPlayer({ code, state, effects, answer, onLeave, onEx
         <span>
           question {round.round}/{round.of}
         </span>
+        {myTeam !== null && (
+          <span className={`team-chip team-${myTeam}`}>
+            <span className={`team-dot team-${myTeam}`} aria-hidden="true" />
+            {teamName(myTeam)}
+          </span>
+        )}
         {me && (
           <span>
             {ordinal(me.place)} · {me.score}
@@ -189,6 +245,7 @@ export default function RoomPlayer({ code, state, effects, answer, onLeave, onEx
             {ordinal(reveal.place ?? me?.place ?? 0)} of {reveal.standings.length} ·{' '}
             {reveal.score ?? me?.score ?? 0} points
           </p>
+          {reveal.teams && <TeamBar teams={reveal.teams} mine={myTeam} />}
           <Standings standings={reveal.standings} you={state.you} limit={5} />
           <p className="explanation">{reveal.explanation}</p>
           <p className="next-note">

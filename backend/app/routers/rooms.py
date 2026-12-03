@@ -134,6 +134,8 @@ async def room_socket(websocket: WebSocket, code: str) -> None:
                 await room.host_command(message)
             elif kind == "answer":
                 await room.handle_answer(user_id, message.get("choice"), message.get("away_ms"))
+            elif kind == "team":
+                await room.choose_team(user_id, message.get("team"))
             elif kind == "leave":
                 await room.leave(user_id, websocket, on_purpose=True)
                 return

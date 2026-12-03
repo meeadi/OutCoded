@@ -19,6 +19,17 @@ export type Standing = {
   place: number
   last_points: number | null // points from the latest round; null = sat it out
   connected: boolean
+  team: 0 | 1 | null // team battle: 0 tabs, 1 spaces
+}
+
+// Team battle: a team's score is its members' average.
+export type TeamScore = {
+  team: 0 | 1
+  name: string // "tabs" or "spaces"
+  members: number
+  total: number
+  score: number // average per member
+  place: 1 | 2 // equal averages both get 1
 }
 
 export type RoundMessage = {
@@ -35,6 +46,7 @@ export type RevealMessage = {
   of: number
   explanation: string
   standings: Standing[]
+  teams: TeamScore[] | null
   next_in: number
   correct_choice: number | null // on your screen (players) or in the original order (host)
   // players only
@@ -50,6 +62,7 @@ export type RevealMessage = {
 export type OverMessage = {
   type: 'game_over'
   standings: Standing[]
+  teams: TeamScore[] | null
   rounds_played: number
   of: number
   ended_early: boolean
@@ -66,10 +79,11 @@ export type ServerMessage =
       status: 'lobby' | 'playing' | 'finished' | 'abandoned'
       settings: RoomSettings
       players: Standing[]
+      teams: TeamScore[] | null
       max_players: number
       round: { number: number; of: number } | null
     }
-  | { type: 'players'; players: Standing[] }
+  | { type: 'players'; players: Standing[]; teams: TeamScore[] | null }
   | { type: 'settings'; settings: RoomSettings }
   | { type: 'starting'; in: number }
   | RoundMessage
@@ -99,6 +113,7 @@ export type RoomState = {
   host: string
   settings: RoomSettings | null
   players: Standing[]
+  teams: TeamScore[] | null // team battle only
   maxPlayers: number
   round: RoundMessage | null
   elapsedMs: number // how much of the question's time was already gone when it arrived
@@ -120,6 +135,7 @@ export const initialRoomState: RoomState = {
   host: '',
   settings: null,
   players: [],
+  teams: null,
   maxPlayers: 50,
   round: null,
   elapsedMs: 0,
@@ -165,12 +181,13 @@ export function roomReducer(state: RoomState, action: RoomAction): RoomState {
         host: message.host,
         settings: message.settings,
         players: message.players,
+        teams: message.teams,
         maxPlayers: message.max_players,
         notice: null,
       }
     }
     case 'players':
-      return { ...state, players: message.players }
+      return { ...state, players: message.players, teams: message.teams }
     case 'settings':
       return { ...state, settings: message.settings }
     case 'starting':
@@ -200,9 +217,16 @@ export function roomReducer(state: RoomState, action: RoomAction): RoomState {
         reveal: message,
         revealedAt: now,
         players: message.standings,
+        teams: message.teams,
       }
     case 'game_over':
-      return { ...state, phase: 'over', over: message, players: message.standings }
+      return {
+        ...state,
+        phase: 'over',
+        over: message,
+        players: message.standings,
+        teams: message.teams,
+      }
     case 'kicked':
       return { ...state, phase: 'closed', closedMessage: message.message }
     case 'notice':
@@ -212,6 +236,12 @@ export function roomReducer(state: RoomState, action: RoomAction): RoomState {
     case 'ping':
       return state
   }
+}
+
+// "tabs win!" or "it's a draw!", for the end of a team battle.
+export function teamResult(teams: TeamScore[]): string {
+  const winners = teams.filter((t) => t.place === 1)
+  return winners.length === 2 ? "it's a draw!" : `${winners[0].name} win!`
 }
 
 export function secondsUntil(time: number, now: number): number {

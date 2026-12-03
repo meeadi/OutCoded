@@ -12,9 +12,13 @@ Protocol (JSON messages with a "type"):
     {"type": "auth", "token": "..."}                 first message, always
     player:
       {"type": "answer", "choice": 0-3 | null, "away_ms": int | null}
+      {"type": "team", "team": 0 | 1}                pick a side (team battle, lobby only)
       {"type": "leave"}                              leaving on purpose
     host:
-      {"type": "settings", "topics": [...], "difficulty": "...", "rounds": n}   lobby only
+      {"type": "settings", "mode": "ffa" | "teams", "topics": [...],
+       "difficulty": "...", "rounds": n}             lobby only
+      {"type": "move", "username": "...", "team": 0 | 1}   team battle, lobby only
+      {"type": "balance"}                            even the teams out (lobby only)
       {"type": "start"}
       {"type": "kick", "username": "..."}
       {"type": "next"}                               skip the rest of the results pause
@@ -22,7 +26,8 @@ Protocol (JSON messages with a "type"):
 
   server -> browser
     room        the whole state, on joining or reconnecting (says whether you're the host)
-    players     the player list changed (with scores and places)
+    players     the player list changed (with scores, places, and in team battle
+                each player's team plus the team scores)
     settings    the host changed the settings (lobby)
     starting    the game starts in a few seconds
     round       a question: each player gets their own option order, never the answer;
@@ -83,6 +88,7 @@ class RoomPlayer:
     connected: bool = True
     score: int = 0
     last_points: int | None = None  # points from the latest round
+    team: int | None = None  # 0 tabs, 1 spaces; None in free-for-all
 
 
 @dataclass
@@ -141,10 +147,20 @@ class Room:
                 "place": places[p.id],
                 "last_points": p.last_points,
                 "connected": p.connected,
+                "team": p.team,
             }
             for p in self.players.values()
         ]
         return sorted(rows, key=lambda r: (r["place"], r["username"].lower()))
+
+    def team_standings(self) -> list[dict] | None:
+        """Team battle: each team's average score. None in free-for-all."""
+        if self.mode != "teams":
+            return None
+        return room_rules.team_scores([(p.team, p.score) for p in self.players.values()])
+
+    def _players_message(self) -> dict:
+        return {"type": "players", "players": self.standings(), "teams": self.team_standings()}
 
     def settings(self) -> dict:
         return {
@@ -165,6 +181,7 @@ class Room:
             "status": self.status,
             "settings": self.settings(),
             "players": self.standings(),
+            "teams": self.team_standings(),
             "max_players": room_rules.MAX_PLAYERS,
             "round": {"number": self.round.number, "of": self.rounds} if self.round else None,
         }
@@ -261,7 +278,9 @@ class Room:
                         self.id,
                         user_id,
                     )
-                player = self.players[user_id] = RoomPlayer(user_id, username, socket)
+                    player = self.players[user_id] = RoomPlayer(user_id, username, socket)
+                if self.mode == "teams":
+                    player.team = room_rules.smaller_team([p.team for p in self.players.values()])
             else:
                 if player.connected and player.socket is not socket:
                     await _safe_close(player.socket)  # newest connection wins
@@ -279,7 +298,7 @@ class Room:
             ):
                 # Back mid-question: same question, same order, the clock kept running.
                 messages += [self._round_message(rnd, rnd.orders[user_id]), self._progress()]
-            players_update = {"type": "players", "players": self.standings()}
+            players_update = self._players_message()
         for m in messages:
             await _send(socket, m)
         await self._broadcast(players_update)
@@ -309,7 +328,7 @@ class Room:
                 player.connected = False
                 player.socket = None
                 self._check_round_done()
-            players_update = {"type": "players", "players": self.standings()}
+            players_update = self._players_message()
         if on_purpose:
             await _safe_close(socket, 1000, "Left the room")
         await self._broadcast(players_update)
@@ -330,6 +349,10 @@ class Room:
             await self._start()
         elif kind == "kick":
             await self._kick(str(message.get("username", "")))
+        elif kind == "move":
+            await self._move(str(message.get("username", "")), message.get("team"))
+        elif kind == "balance":
+            await self._balance()
         elif kind == "next":
             self.skip.set()
         elif kind == "end":
@@ -338,6 +361,10 @@ class Room:
     async def _change_settings(self, message: dict) -> None:
         async with self.lock:
             if self.status != "lobby":
+                return
+            mode = message.get("mode", self.mode)
+            if mode not in ("ffa", "teams"):
+                await _send(self.host_socket, {"type": "notice", "message": "Unknown mode."})
                 return
             try:
                 topics, difficulty, rounds = validate_settings(
@@ -350,16 +377,62 @@ class Room:
                 await _send(self.host_socket, {"type": "notice", "message": str(error)})
                 return
             self.topics, self.difficulty, self.rounds = topics, difficulty, rounds
+            if mode != self.mode:
+                self.mode = mode
+                # Into team battle: everyone gets an even split. Out of it: no teams.
+                teams = room_rules.balanced({uid: None for uid in self.players}) if mode == "teams" else {}
+                for uid, player in self.players.items():
+                    player.team = teams.get(uid)
             async with self.pool.acquire() as conn:
                 await conn.execute(
-                    "update public.rooms set topics = $2, difficulty = $3, rounds = $4 where id = $1",
+                    """
+                    update public.rooms set topics = $2, difficulty = $3, rounds = $4, mode = $5
+                    where id = $1
+                    """,
                     self.id,
                     topics,
                     difficulty,
                     rounds,
+                    mode,
                 )
             await self._count_available()
-            update = {"type": "settings", "settings": self.settings()}
+            updates = [{"type": "settings", "settings": self.settings()}, self._players_message()]
+        for update in updates:
+            await self._broadcast(update)
+
+    # ------------------------------------------------------------------ teams
+    async def choose_team(self, user_id: UUID, team: object) -> None:
+        """A player picks a side in the lobby."""
+        if team not in (0, 1) or isinstance(team, bool):
+            return
+        async with self.lock:
+            player = self.players.get(user_id)
+            if self.status != "lobby" or self.mode != "teams" or player is None:
+                return
+            player.team = team
+            update = self._players_message()
+        await self._broadcast(update)
+
+    async def _move(self, username: str, team: object) -> None:
+        """The host moves someone to the other side."""
+        if team not in (0, 1) or isinstance(team, bool):
+            return
+        async with self.lock:
+            player = next((p for p in self.players.values() if p.username.lower() == username.lower()), None)
+            if self.status != "lobby" or self.mode != "teams" or player is None:
+                return
+            player.team = team
+            update = self._players_message()
+        await self._broadcast(update)
+
+    async def _balance(self) -> None:
+        async with self.lock:
+            if self.status != "lobby" or self.mode != "teams":
+                return
+            teams = room_rules.balanced({uid: p.team for uid, p in self.players.items()})
+            for uid, team in teams.items():
+                self.players[uid].team = team
+            update = self._players_message()
         await self._broadcast(update)
 
     async def _topic_ids(self) -> set[str]:
@@ -387,7 +460,21 @@ class Room:
             if self.status != "lobby":
                 return
             if not any(p.connected for p in self.players.values()):
-                await _send(self.host_socket, {"type": "notice", "message": "Nobody has joined yet."})
+                if self.mode == "teams" and any(
+                not any(p.connected and p.team == t for p in self.players.values()) for t in (0, 1)
+                ):
+                    await _send(
+                        self.host_socket,
+                        {"type": "notice", "message": "Nobody has joined yet."},
+                    )
+                return
+            if self.mode == "teams" and any(
+                not any(p.connected and p.team == t for p in self.players.values()) for t in (0, 1)
+            ):
+                await _send(
+                    self.host_socket,
+                    {"type": "notice", "message": "Each team needs at least one player."},
+                )
                 return
             self.status = "playing"
             async with self.pool.acquire() as conn:
@@ -404,6 +491,7 @@ class Room:
                     topics=self.topics,
                     difficulty=self.difficulty,
                     rounds=self.rounds,
+                    mode=self.mode,
                 )
             self.task = asyncio.create_task(self._run())
             self.heartbeat_task = asyncio.create_task(self._heartbeat())
@@ -425,7 +513,7 @@ class Room:
                     self.id,
                     player.id,
                 )
-            update = {"type": "players", "players": self.standings()}
+            update = self._players_message()
         if player.socket:
             await _send(player.socket, {"type": "kicked", "message": "The host removed you from this room."})
             await _safe_close(player.socket, 4003, "Removed by the host")
@@ -715,6 +803,7 @@ class Room:
             "of": self.rounds,
             "explanation": q["explanation"],
             "standings": standings,
+            "teams": self.team_standings(),
             "next_in": FINAL_REVEAL_S if last else REVEAL_S,
         }
         places = {row["username"]: row["place"] for row in standings}
@@ -791,14 +880,17 @@ class Room:
                 )
                 await conn.execute(
                     """
-                    update public.room_players rp set score = r.score, place = r.place
-                    from unnest($2::uuid[], $3::int[], $4::int[]) as r(user_id, score, place)
+                    update public.room_players rp
+                    set score = r.score, place = r.place, team = r.team
+                    from unnest($2::uuid[], $3::int[], $4::int[], $5::int[])
+                         as r(user_id, score, place, team)
                     where rp.room_id = $1 and rp.user_id = r.user_id
                     """,
                     self.id,
                     list(places),
                     [self.players[u].score for u in places],
                     list(places.values()),
+                    [self.players[u].team for u in places],
                 )
                 await log_event(
                     conn,
@@ -809,10 +901,13 @@ class Room:
                     rounds_played=self.round.number if self.round else 0,
                     ended_early=ended_early,
                     note=note,
+                    mode=self.mode,
+                    teams=self.team_standings(),
                 )
             message = {
                 "type": "game_over",
                 "standings": standings,
+                "teams": self.team_standings(),
                 "rounds_played": self.round.number if self.round else 0,
                 "of": self.rounds,
                 "ended_early": ended_early,

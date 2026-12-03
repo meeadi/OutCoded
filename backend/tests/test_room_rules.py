@@ -54,3 +54,30 @@ def test_a_round_calibrates_a_question_like_many_single_answers():
     assert glicko2.question_after_answers(question, [(player, True)]) == glicko2.question_after_answer(
         question, player, True
     )
+
+
+
+def test_newcomers_join_the_smaller_team():
+    assert room_rules.smaller_team([]) == 0
+    assert room_rules.smaller_team([0, 0, 1]) == 1
+    assert room_rules.smaller_team([0, 1]) == 0  # a tie goes to tabs
+
+
+def test_balancing_moves_the_fewest_and_latest_players():
+    teams = {"a": 0, "b": 0, "c": 0, "d": 0, "e": 1}
+    result = room_rules.balanced(teams)
+    assert sorted(result.values()).count(0) in (2, 3)
+    assert result["a"] == 0 and result["b"] == 0  # the earliest stay put
+    assert result["d"] == 1  # the latest of the big team moved
+    assert room_rules.balanced({"a": None, "b": None, "c": None}) == {"a": 0, "b": 1, "c": 0}
+
+
+def test_team_score_is_the_average_per_member():
+    rows = room_rules.team_scores([(0, 900), (0, 700), (1, 1000), (1, 300), (1, 200)])
+    tabs, spaces = rows
+    assert tabs["score"] == 800 and tabs["members"] == 2 and tabs["place"] == 1
+    assert spaces["score"] == 500 and spaces["total"] == 1500 and spaces["place"] == 2
+    tie = room_rules.team_scores([(0, 500), (1, 500)])
+    assert tie[0]["place"] == tie[1]["place"] == 1
+    empty = room_rules.team_scores([(0, 500)])
+    assert empty[1]["score"] == 0 and empty[1]["members"] == 0

@@ -7,6 +7,15 @@
   --edge: transparent;
   --glow: none;
   --lift: none;
+  --team-0: #f2a93b; /* team battle: tabs (amber) */
+  --team-1: #38bdf8; /* team battle: spaces (sky) */
+}
+
+/* Light themes: darker team colors, so the names stay readable. */
+[data-theme="paper"],
+[data-theme="sakura"] {
+  --team-0: #c2700a;
+  --team-1: #0284c7;
 }
 
 :root,
@@ -3347,5 +3356,181 @@ html[data-fx='off'] .radar-dot {
   .site-footer {
     justify-content: center;
     text-align: center;
+  }
+}
+
+
+/* ---------- Team battle ---------- */
+.team-0 {
+  --team: var(--team-0);
+}
+
+.team-1 {
+  --team: var(--team-1);
+}
+
+.team-dot {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  margin-right: 6px;
+  border-radius: 50%;
+  background: var(--team);
+  vertical-align: middle;
+  flex-shrink: 0;
+}
+
+/* The tug-of-war bar: each side's width is its share of the two averages. */
+.team-bar {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  width: 100%;
+  margin: 4px 0;
+}
+
+.team-bar-labels {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 0.9rem;
+}
+
+.team-label {
+  color: var(--sub);
+}
+
+.team-label:last-child {
+  text-align: right;
+}
+
+.team-label strong {
+  color: var(--team);
+}
+
+.team-label.mine strong {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.team-members {
+  display: block;
+  font-size: 0.8rem;
+}
+
+.team-bar-track {
+  display: flex;
+  gap: 3px;
+  height: 10px;
+  border-radius: 5px;
+  overflow: hidden;
+}
+
+.team-bar-fill {
+  min-width: 6px;
+  background: var(--team);
+  transition: width 0.6s ease;
+}
+
+/* Host lobby: one column per team. */
+.team-columns {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  width: 100%;
+}
+
+.team-column {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px;
+  border-radius: var(--radius);
+  border: 1px solid color-mix(in srgb, var(--team) 45%, transparent);
+  background: color-mix(in srgb, var(--team) 6%, transparent);
+  text-align: left;
+}
+
+.team-column-head {
+  font-weight: 700;
+  color: var(--team);
+}
+
+.team-column .chip:not(.away):hover {
+  border-color: var(--team);
+}
+
+.chip-move {
+  font-size: inherit;
+}
+
+.chip-move:hover {
+  color: var(--team);
+}
+
+/* Player lobby: tap a side to join it. */
+.team-pick {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  width: 100%;
+  max-width: 480px;
+}
+
+.team-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  min-width: 0;
+  padding: 14px;
+  border-radius: var(--radius);
+  border: 2px solid color-mix(in srgb, var(--team) 35%, transparent);
+  background: var(--surface);
+  text-align: left;
+  transition: border-color 0.15s ease, background 0.15s ease, transform 0.15s ease;
+}
+
+.team-card:hover {
+  border-color: var(--team);
+}
+
+.team-card.on {
+  border-color: var(--team);
+  background: color-mix(in srgb, var(--team) 14%, var(--surface));
+}
+
+.team-card-name {
+  font-size: 1.2rem;
+  font-weight: 700;
+  color: var(--team);
+}
+
+.team-card-count {
+  font-size: 0.8rem;
+  color: var(--sub);
+}
+
+.team-card-hint {
+  font-size: 0.75rem;
+  color: var(--team);
+}
+
+.team-card-names {
+  font-size: 0.8rem;
+  color: var(--text);
+  overflow-wrap: anywhere;
+}
+
+/* Your team, in the bar above the question. */
+.team-chip {
+  display: inline-flex;
+  align-items: center;
+  color: var(--team);
+}
+
+@media (max-width: 600px) {
+  .team-columns {
+    grid-template-columns: 1fr;
   }
 }
