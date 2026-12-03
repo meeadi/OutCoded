@@ -2,7 +2,6 @@ import { useCallback, useEffect, useState, type RefObject } from 'react'
 import { api, type Profile } from '../lib/api'
 import { finishingSignup } from '../lib/guest'
 import { savedSession, type PracticeSettings } from '../lib/practice'
-import { supabase } from '../lib/supabase'
 import CodeOff from './CodeOff'
 import CodeOffHub from './CodeOffHub'
 import Leaderboard from './Leaderboard'
@@ -65,7 +64,6 @@ export default function Home({ effects, navigateRef, onNavState }: Props) {
   const [creating, setCreating] = useState(false)
   const [attempt, setAttempt] = useState(0) // bump to retry loading the profile
   const [matchLive, setMatchLive] = useState(false)
-  const [confirmLeave, setConfirmLeave] = useState(false) // guests: "sure? this loses everything"
 
   useEffect(() => {
     let cancelled = false
@@ -157,7 +155,8 @@ export default function Home({ effects, navigateRef, onNavState }: Props) {
       else if (target === 'leaderboard') {
         setMatchInUrl(null)
         setMode({ kind: 'leaderboard' })
-      } else if (profile?.username) openPlayer(profile.username)
+      } else if (target === 'save') setMode({ kind: 'save', reason: null, step: 'email' })
+      else if (profile?.username) openPlayer(profile.username)
     }
   })
 
@@ -176,11 +175,10 @@ export default function Home({ effects, navigateRef, onNavState }: Props) {
           : mode.kind === 'hub' || mode.kind === 'practice'
             ? 'practice'
             : mode.kind
-  const ready = Boolean(profile?.username)
+  const username = profile?.username ?? null
   useEffect(() => {
-    onNavState(ready ? { current, inMatch: matchLive } : null)
-  }, [ready, current, matchLive, onNavState])
-  useEffect(() => () => onNavState(null), [onNavState])
+    onNavState(username ? { current, inMatch: matchLive, username, guest } : null)
+  }, [username, guest, current, matchLive, onNavState])
 
   if (!profile && error) {
     return (
@@ -279,54 +277,6 @@ export default function Home({ effects, navigateRef, onNavState }: Props) {
           />
         )}
       </div>
-
-      <p className="signed-in">
-        {mode.kind !== 'menu' && !matchLive && (
-          <>
-            <button className="link" onClick={goToMenu}>
-              menu
-            </button>{' '}
-            ·{' '}
-          </>
-        )}
-        playing as{' '}
-        <button className="link you" onClick={() => openPlayer(profile.username!)}>
-          {profile.username}
-        </button>
-        {guest && (
-          <>
-            {' '}
-            <span className="guest-tag">guest</span> ·{' '}
-            <button
-              className="link"
-              onClick={() => setMode({ kind: 'save', reason: null, step: 'email' })}
-            >
-              save your progress
-            </button>
-          </>
-        )}{' '}
-        ·{' '}
-        {guest && confirmLeave ? (
-          // A guest who signs out can't get back in: say so first.
-          <>
-            <span className="auth-message">this guest and its progress will be gone.</span>{' '}
-            <button className="link" onClick={() => supabase.auth.signOut()}>
-              sign out anyway
-            </button>{' '}
-            ·{' '}
-            <button className="link" onClick={() => setConfirmLeave(false)}>
-              stay
-            </button>
-          </>
-        ) : (
-          <button
-            className="link"
-            onClick={() => (guest ? setConfirmLeave(true) : supabase.auth.signOut())}
-          >
-            sign out
-          </button>
-        )}
-      </p>
     </div>
   )
 }

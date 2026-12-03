@@ -1,10 +1,14 @@
 import { useEffect, useRef, useState } from 'react'
 
-export type NavTarget = 'menu' | 'practice' | 'ranked' | 'codeoff' | 'leaderboard' | 'profile'
+// 'save' (a guest turning into a full account) comes from the footer, not this menu.
+export type NavTarget =
+  'menu' | 'practice' | 'ranked' | 'codeoff' | 'leaderboard' | 'profile' | 'save'
 
 export type NavState = {
   current: NavTarget | null // the screen you're on, highlighted in the menu
   inMatch: boolean // a code-off is live: leaving forfeits it
+  username: string
+  guest: boolean
 }
 
 const ITEMS: { id: NavTarget; label: string; hint: string }[] = [

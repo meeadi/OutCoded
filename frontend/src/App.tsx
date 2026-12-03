@@ -5,8 +5,10 @@ import Landing from './components/Landing'
 import NewPasswordForm from './components/NewPasswordForm'
 import Scenery from './components/Scenery'
 import SideMenu, { type NavState, type NavTarget } from './components/SideMenu'
+import SiteFooter from './components/SiteFooter'
 import ThemePicker from './components/ThemePicker'
 import { canHover, useHoverOpen } from './hooks/useHoverOpen'
+import { useScrolled } from './hooks/useScrolled'
 import { useSession } from './hooks/useSession'
 import { wakeServer } from './lib/api'
 import { prefersReducedMotion } from './lib/effects'
@@ -38,6 +40,7 @@ export default function App() {
   const navigateRef = useRef<((target: NavTarget) => void) | null>(null)
   const [navState, setNavState] = useState<NavState | null>(null)
   const closeSideMenu = useCallback(() => sideMenu.setOpen(false), [sideMenu])
+  const scrolled = useScrolled()
 
   const enter = useCallback(() => {
     sessionStorage.setItem('entered', 'yes')
@@ -76,7 +79,8 @@ export default function App() {
       <Scenery />
       <div className="overlay" aria-hidden="true" />
       <div className="app">
-        <header className="header">
+        {/* Sticks to the top; turns into a frosted bar once the page scrolls under it. */}
+        <header className={`header ${scrolled ? 'scrolled' : ''}`}>
           <div className="logo-wrap" {...(navState ? sideMenu.hover : {})}>
             {/* Hidden on the landing page, where the big typed logo takes over. */}
             <h1 className={`logo ${page === 'landing' ? 'logo-hidden' : ''}`}>
@@ -143,6 +147,16 @@ export default function App() {
             {page === 'landing' && <Landing animate={effects} onEnter={enter} />}
           </div>
         </main>
+
+        {page === 'home' && navState && (
+          <SiteFooter
+            username={navState.username}
+            guest={navState.guest}
+            showMenu={navState.current !== 'menu' && !navState.inMatch}
+            // Mid-match, leaving from down here would forfeit without asking: the side menu asks.
+            onNavigate={(target) => !navState.inMatch && navigateRef.current?.(target)}
+          />
+        )}
       </div>
     </>
   )

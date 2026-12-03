@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { canHover } from '../hooks/useHoverOpen'
 import { api, type PlayerProfile, type TopicStat } from '../lib/api'
 import { formatRating } from '../lib/rating'
 import RatingChart from './RatingChart'
@@ -44,6 +45,8 @@ export default function PlayerPage({ username, onOpenPlayer }: Props) {
   const topics = player.topics.filter((t) => t.total > 0 || t.answered > 0)
   const rated = topics.filter((t): t is TopicStat & { skill: number } => t.skill !== null)
   const nameOf = (id: string | null) => player.topics.find((t) => t.id === id)?.name
+  // Played, but not 5 answers yet: no skill rating, so not on the radar.
+  const warming = topics.filter((t) => t.skill === null && t.answered > 0)
 
   return (
     <div className="player">
@@ -94,7 +97,13 @@ export default function PlayerPage({ username, onOpenPlayer }: Props) {
         <section className="player-section">
           <h3 className="section-title">skills by topic</h3>
           {rated.length >= 3 ? (
-            <TopicRadar topics={rated} />
+            <>
+              <TopicRadar topics={rated} />
+              <p className="chart-caption">
+                {canHover() ? 'hover' : 'tap'} a point for details · skill is rated like the
+                questions you beat
+              </p>
+            </>
           ) : (
             <p className="practice-note">
               5 answers in a topic gives it a skill rating. rate 3 topics to see your skill shape (
@@ -112,31 +121,39 @@ export default function PlayerPage({ username, onOpenPlayer }: Props) {
               )}
             </p>
           )}
-          <div className="topic-list">
-            {topics.map((t) => (
-              <div className="topic-row" key={t.id}>
-                <span className="topic-name">{t.name}</span>
-                <span className="topic-solved" title="different questions answered right">
-                  <span className="topic-bar" aria-hidden="true">
-                    <span style={{ width: `${t.total ? (t.solved / t.total) * 100 : 0}%` }} />
+          {warming.length > 0 && (
+            <p className="warming">
+              still warming up:{' '}
+              {warming.map((t, i) => (
+                <span key={t.id}>
+                  {i > 0 && ' · '}
+                  {t.name} <span className="warming-count">{Math.min(t.answered, 5)}/5</span>
+                </span>
+              ))}
+            </p>
+          )}
+          {/* Before the radar exists (under 3 rated topics), the numbers go in a small table. */}
+          {rated.length < 3 && rated.length > 0 && (
+            <div className="topic-list">
+              {rated.map((t) => (
+                <div className="topic-row" key={t.id}>
+                  <span className="topic-name">{t.name}</span>
+                  <span className="topic-solved" title="different questions answered right">
+                    <span className="topic-bar" aria-hidden="true">
+                      <span style={{ width: `${t.total ? (t.solved / t.total) * 100 : 0}%` }} />
+                    </span>
+                    {t.solved}/{t.total}
                   </span>
-                  {t.solved}/{t.total}
-                </span>
-                <span className="topic-accuracy" title="answers right">
-                  {t.answered ? `${Math.round((t.correct / t.answered) * 100)}%` : '—'}
-                </span>
-                <span
-                  className="topic-skill"
-                  title={t.skill === null ? `${5 - Math.min(t.answered, 5)} more to rate` : 'skill'}
-                >
-                  {t.skill === null ? '—' : Math.round(t.skill)}
-                </span>
-              </div>
-            ))}
-          </div>
-          <p className="chart-caption">
-            solved · accuracy · skill (rated like the questions you beat)
-          </p>
+                  <span className="topic-accuracy" title="answers right">
+                    {Math.round((t.correct / t.answered) * 100)}%
+                  </span>
+                  <span className="topic-skill" title="skill">
+                    {Math.round(t.skill)}
+                  </span>
+                </div>
+              ))}
+            </div>
+          )}
         </section>
       )}
 

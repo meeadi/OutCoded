@@ -53,6 +53,12 @@ body,
   height: 100%;
 }
 
+
+/* The top bar's background is as wide as the window: never let it cause sideways scrolling. */
+body {
+  overflow-x: clip;
+}
+
 body {
   background: var(--bg);
   color: var(--text);
@@ -82,15 +88,50 @@ button {
   min-height: 100%;
   max-width: 960px;
   margin: 0 auto;
-  padding: 32px 24px;
+  padding: 22px 24px 32px;
   display: flex;
   flex-direction: column;
 }
 
+/* The top bar sticks while the page scrolls. At the top it's see-through (the theme
+   scenery shows); once content slides under it, it becomes a slim frosted bar. */
 .header {
+  position: sticky;
+  top: 0;
+  z-index: 30;
   display: flex;
   align-items: center;
   justify-content: space-between;
+  padding: 10px 0;
+  transition: padding 0.2s ease;
+}
+
+/* The frosted background, as wide as the window. It's a separate layer because a
+   blur on the bar itself would trap the phone menu drawer inside it. */
+.header::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: calc(50% - 50vw);
+  right: calc(50% - 50vw);
+  z-index: -1;
+  background: color-mix(in srgb, var(--surface) 94%, transparent);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-bottom: 1px solid color-mix(in srgb, var(--sub) 25%, transparent);
+  box-shadow: 0 8px 24px -16px rgba(0, 0, 0, 0.6);
+  opacity: 0;
+  transition: opacity 0.2s ease;
+  pointer-events: none;
+}
+
+.header.scrolled {
+  padding: 6px 0;
+}
+
+.header.scrolled::before {
+  opacity: 1;
 }
 
 .logo {
@@ -218,11 +259,6 @@ button {
   flex-direction: column;
   align-items: center;
   gap: 12px;
-}
-
-.signed-in {
-  color: var(--sub);
-  font-size: 0.85rem;
 }
 
 /* ---------- Puzzle rush ---------- */
@@ -1260,10 +1296,25 @@ html[data-fx="off"] .hot-streak {
   text-align: left;
 }
 
+/* Section headings ("rating over time"): centered, with a line either side. */
 .section-title {
-  color: var(--sub);
-  font-size: 0.8rem;
-  font-weight: 400;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin: 12px 0 6px;
+  color: var(--text);
+  font-size: 0.95rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-align: center;
+}
+
+.section-title::before,
+.section-title::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: color-mix(in srgb, var(--sub) 30%, transparent);
 }
 
 .rating-chart {
@@ -2536,11 +2587,20 @@ html[data-fx="off"] .scene *::after {
   padding: 10px;
 }
 
-.radar svg {
-  display: block;
+/* The chart's box: the SVG fills it, and the HTML points sit on top at the same spots. */
+.radar-plot {
+  position: relative;
   width: 100%;
-  max-width: 460px;
+  max-width: 520px;
   margin: 0 auto;
+  aspect-ratio: 410 / 270; /* matches the SVG's box in TopicRadar */
+}
+
+.radar-plot svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
   overflow: visible;
 }
 
@@ -2557,6 +2617,12 @@ html[data-fx="off"] .scene *::after {
 .radar-spoke {
   stroke: var(--sub);
   stroke-opacity: 0.15;
+  transition: stroke-opacity 0.15s ease;
+}
+
+.radar-spoke.on {
+  stroke: var(--accent);
+  stroke-opacity: 0.7;
 }
 
 .radar-shape {
@@ -2569,16 +2635,108 @@ html[data-fx="off"] .scene *::after {
   animation: radar-grow 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 
+/* A point: a big invisible target (easy to hit with a thumb) around a small dot. */
 .radar-dot {
-  fill: var(--accent);
-  stroke: var(--surface);
-  stroke-width: 1.5;
+  position: absolute;
+  width: 28px;
+  height: 28px;
+  transform: translate(-50%, -50%);
+  outline: none;
   animation: radar-dot-in 0.3s 0.4s ease-out backwards;
+}
+
+.radar-dot::after {
+  content: '';
+  position: absolute;
+  inset: 9px;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 0 2px var(--surface);
+  transition: transform 0.12s ease;
+}
+
+.radar-dot:hover,
+.radar-dot:focus-visible,
+.radar-dot.on {
+  z-index: 2;
+}
+
+.radar-dot:hover::after,
+.radar-dot:focus-visible::after,
+.radar-dot.on::after {
+  transform: scale(1.5);
+}
+
+.radar-dot:hover .bar-tip,
+.radar-dot:focus-visible .bar-tip,
+.radar-dot.on .bar-tip {
+  display: flex;
+  animation: tip-in 0.12s ease-out;
+}
+
+/* A taller label than the chart ones: name, then two lines of numbers. */
+.radar-tip {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 1px;
+  padding: 5px 9px;
+  font-size: 0.72rem;
+  line-height: 1.35;
+  text-align: left;
+}
+
+.radar-tip strong {
+  font-size: 0.8rem;
+}
+
+.radar-tip.tip-left {
+  left: auto;
+  right: 0;
+  transform: none;
+}
+
+.radar-tip.tip-right {
+  left: 0;
+  transform: none;
+}
+
+/* Labels anchored to an edge fade in without the centring slide. */
+.radar-dot .radar-tip.tip-left,
+.radar-dot .radar-tip.tip-right {
+  animation-name: tip-in-side;
+}
+
+@keyframes tip-in-side {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
 }
 
 .radar-label {
   fill: var(--text);
-  font-size: 10px;
+  font-size: 12px;
+  transition: fill 0.15s ease;
+}
+
+.radar-label.on {
+  fill: var(--accent);
+  font-weight: 700;
+}
+
+.radar + .chart-caption {
+  text-align: center;
+}
+
+/* Topics with a few answers, but not enough for a skill rating yet. */
+.warming {
+  color: var(--sub);
+  font-size: 0.8rem;
+  text-align: center;
+}
+
+.warming-count {
+  opacity: 0.7;
 }
 
 @keyframes radar-grow {
@@ -3161,5 +3319,33 @@ html[data-fx='off'] .radar-dot {
 
   .room-host-question .prompt {
     font-size: 1.25rem;
+  }
+}
+
+
+/* ---------- Footer ---------- */
+/* At the bottom of the page, not pinned to the screen: on a phone, a pinned bar
+   would sit on top of the answer buttons. */
+.site-footer {
+  margin-top: 56px;
+  padding-top: 14px;
+  border-top: 1px solid color-mix(in srgb, var(--sub) 25%, transparent);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 18px;
+  color: var(--sub);
+  font-size: 0.85rem;
+}
+
+.site-footer .guest-tag {
+  margin-right: 6px;
+}
+
+@media (max-width: 600px) {
+  .site-footer {
+    justify-content: center;
+    text-align: center;
   }
 }
