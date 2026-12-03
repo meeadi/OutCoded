@@ -112,6 +112,12 @@ export class ApiError extends Error {
   }
 }
 
+export type MatchInfo = {
+  code: string
+  status: 'waiting' | 'playing' | 'finished' | 'abandoned'
+  host: string | null
+}
+
 export type RoomInfo = {
   code: string
   host: string
@@ -173,6 +179,7 @@ export const api = {
   leaderboard: () => request<Leaderboard>('GET', '/leaderboard'),
   createRoom: () => request<{ code: string }>('POST', '/rooms'),
   roomInfo: (code: string) => request<RoomInfo>('GET', `/rooms/${encodeURIComponent(code)}`),
+  matchInfo: (code: string) => request<MatchInfo>('GET', `/matches/${encodeURIComponent(code)}`),
   player: (username: string) =>
     request<PlayerProfile>('GET', `/players/${encodeURIComponent(username)}`),
 }

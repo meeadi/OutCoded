@@ -278,7 +278,7 @@ class Room:
                         self.id,
                         user_id,
                     )
-                    player = self.players[user_id] = RoomPlayer(user_id, username, socket)
+                player = self.players[user_id] = RoomPlayer(user_id, username, socket)
                 if self.mode == "teams":
                     player.team = room_rules.smaller_team([p.team for p in self.players.values()])
             else:
@@ -460,13 +460,7 @@ class Room:
             if self.status != "lobby":
                 return
             if not any(p.connected for p in self.players.values()):
-                if self.mode == "teams" and any(
-                not any(p.connected and p.team == t for p in self.players.values()) for t in (0, 1)
-                ):
-                    await _send(
-                        self.host_socket,
-                        {"type": "notice", "message": "Nobody has joined yet."},
-                    )
+                await _send(self.host_socket, {"type": "notice", "message": "Nobody has joined yet."})
                 return
             if self.mode == "teams" and any(
                 not any(p.connected and p.team == t for p in self.players.values()) for t in (0, 1)

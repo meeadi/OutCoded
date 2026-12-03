@@ -160,6 +160,7 @@ export default function RoomHost({ code, state, send, onExit, onHostAnother }: P
             ))}
           </div>
           {reveal.teams && <TeamBar teams={reveal.teams} />}
+          <p className="explanation">{reveal.explanation}</p>
           <Standings standings={reveal.standings} limit={10} onKick={kick} />
           <p className="next-note">
             {reveal.round < reveal.of

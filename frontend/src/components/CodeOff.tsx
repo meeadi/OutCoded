@@ -7,6 +7,7 @@ import { supabase } from '../lib/supabase'
 import MatchSummary, { type RoundSummary } from './MatchSummary'
 import QuestionCard from './QuestionCard'
 import Loader from './Loader'
+import QrCode from './QrCode'
 
 // ---- Messages the match server sends (see backend/app/match_room.py) ----
 type Side = { correct: boolean; timed_out: boolean; response_ms: number; points: number } | null
@@ -531,8 +532,11 @@ function Lobby({ code, onExit }: { code: string; onExit: () => void }) {
   return (
     <div className="codeoff-center lobby">
       <h2 className="auth-title">code-off</h2>
-      <p className="match-code">{code}</p>
-      <p className="picker-hint">send this link to your opponent</p>
+      <QrCode text={link} size={180} />
+      <p className="match-code" aria-label="code-off code">
+        {code.toUpperCase()}
+      </p>
+      <p className="picker-hint">scan it, send the link, or tell them the code</p>
       <div className="name-row">
         <input className="link-box" value={link} readOnly onFocus={(e) => e.target.select()} />
         <button className="btn-primary copy" onClick={copy}>

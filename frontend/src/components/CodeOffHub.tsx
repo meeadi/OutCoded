@@ -6,18 +6,29 @@ type Props = {
   error: string | null
   onFriend: () => void
   onHost: () => void
-  onJoin: (code: string) => void
+  onJoinRoom: (code: string) => void
+  onJoinMatch: (code: string) => void // a friend's code-off
   onBack: () => void
 }
 
-// A typed code, or a whole pasted invite link: "ABC 123", ".../?room=abc123".
+// A typed code, or a whole pasted invite link: "ABC 123", ".../?room=abc123", ".../?match=abc123".
 function cleanCode(input: string): string {
-  const fromLink = input.match(/[?&]room=([a-z0-9]+)/i)
+  const fromLink = input.match(/[?&](?:room|match)=([a-z0-9]+)/i)
   return (fromLink ? fromLink[1] : input).toLowerCase().replace(/[^a-z0-9]/g, '')
 }
 
+const notFound = (e: unknown) => e instanceof ApiError && e.status === 404
+
 // Code-off: one friend with a link, or a whole room (a club night, a class).
-export default function CodeOffHub({ busy, error, onFriend, onHost, onJoin, onBack }: Props) {
+export default function CodeOffHub({
+  busy,
+  error,
+  onFriend,
+  onHost,
+  onJoinRoom,
+  onJoinMatch,
+  onBack,
+}: Props) {
   const [code, setCode] = useState('')
   const [message, setMessage] = useState<string | null>(null)
   const [checking, setChecking] = useState(false)
@@ -41,6 +52,7 @@ export default function CodeOffHub({ busy, error, onFriend, onHost, onJoin, onBa
     return () => window.removeEventListener('keydown', onKey)
   }, [busy, onFriend, onHost, onBack])
 
+  // Rooms and code-offs use the same kind of code: try a room first, then a friend's code-off.
   async function join(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     const clean = cleanCode(code)
@@ -48,16 +60,25 @@ export default function CodeOffHub({ busy, error, onFriend, onHost, onJoin, onBa
     setChecking(true)
     setMessage(null)
     try {
-      const room = await api.roomInfo(clean)
-      if (room.status === 'finished' || room.status === 'abandoned') {
-        setMessage('that room has already finished.')
-      } else {
-        onJoin(room.code)
+      const room = await api.roomInfo(clean).catch((e) => {
+        if (notFound(e)) return null
+        throw e
+      })
+      if (room) {
+        if (room.status === 'finished' || room.status === 'abandoned') {
+          setMessage('that room has already finished.')
+        } else {
+          onJoinRoom(room.code)
+        }
+        return
       }
+      const match = await api.matchInfo(clean)
+      if (match.status === 'waiting') onJoinMatch(match.code)
+      else setMessage('that code-off has already started or finished.')
     } catch (e) {
       setMessage(
-        e instanceof ApiError && e.status === 404
-          ? 'no room with that code. check it with the host?'
+        notFound(e)
+          ? 'nothing with that code. check it with your friend or the host?'
           : e instanceof Error
             ? e.message
             : String(e),
@@ -72,7 +93,7 @@ export default function CodeOffHub({ busy, error, onFriend, onHost, onJoin, onBa
       <button className="mode" onClick={onFriend} disabled={busy}>
         <span className="option-key">1</span>
         <span className="mode-name">vs a friend</span>
-        <span className="mode-desc">send a link. 5 rounds, head to head, no rating.</span>
+        <span className="mode-desc">a link or a QR code. 5 rounds, head to head, no rating.</span>
       </button>
       <button className="mode" onClick={onHost} disabled={busy}>
         <span className="option-key">2</span>
@@ -83,14 +104,14 @@ export default function CodeOffHub({ busy, error, onFriend, onHost, onJoin, onBa
       </button>
       <form className="mode join-room" onSubmit={join}>
         <span className="option-key">3</span>
-        <span className="mode-name">join a room</span>
+        <span className="mode-name">join with a code</span>
         <div className="name-row">
           <input
             ref={input}
             value={code}
             onChange={(e) => setCode(e.target.value)}
-            placeholder="room code"
-            aria-label="room code"
+            placeholder="a room or a code-off"
+            aria-label="room or code-off code"
             autoComplete="off"
             autoCapitalize="characters"
             spellCheck={false}

@@ -251,7 +251,8 @@ export default function Home({ effects, navigateRef, onNavState }: Props) {
             error={error}
             onFriend={startFriendMatch}
             onHost={hostRoom}
-            onJoin={joinRoom}
+            onJoinRoom={joinRoom}
+            onJoinMatch={joinMatch}
             onBack={goToMenu}
           />
         )}
