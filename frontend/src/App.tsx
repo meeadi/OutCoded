@@ -13,6 +13,7 @@ import { useScrolled } from './hooks/useScrolled'
 import { useSession } from './hooks/useSession'
 import { wakeServer } from './lib/api'
 import { prefersReducedMotion } from './lib/effects'
+import { startTilt } from './lib/motion'
 import { authLinkFailed } from './lib/supabase'
 import { isThemeId, paintTheme, type ThemeId } from './lib/themes'
 
@@ -50,6 +51,9 @@ export default function App() {
 
   // Start waking the backend while people watch the intro or type their password.
   useEffect(() => wakeServer(), [])
+
+  // Cards lean towards the cursor, everywhere on the site.
+  useEffect(() => startTilt(), [])
 
   const page = loading
     ? 'loading'

@@ -1,6 +1,7 @@
 import { useEffect } from 'react'
 import type { Variant } from '../lib/practice'
 import { bestStreak, rankFor, type Round } from '../lib/session'
+import CountUp from './CountUp'
 
 type Props = {
   rounds: Round[]
@@ -83,7 +84,9 @@ export default function Results({
         </div>
       ) : (
         <div className="results-head">
-          <span className="score-big">{headline.value}</span>
+          <span className="score-big">
+            {typeof headline.value === 'number' ? <CountUp to={headline.value} /> : headline.value}
+          </span>
           <p className="rank-line">
             {headline.label}
             {note && ` · ${note}`}
@@ -95,15 +98,21 @@ export default function Results({
 
       <div className="results-stats">
         <div>
-          <span className="stat-value">{accuracy}%</span>
+          <span className="stat-value">
+            <CountUp to={accuracy} suffix="%" />
+          </span>
           <span className="stat-label">accuracy</span>
         </div>
         <div>
-          <span className="stat-value">{averageSeconds.toFixed(1)}s</span>
+          <span className="stat-value">
+            <CountUp to={averageSeconds} decimals={1} suffix="s" />
+          </span>
           <span className="stat-label">avg time</span>
         </div>
         <div>
-          <span className="stat-value">{bestStreak(rounds)}</span>
+          <span className="stat-value">
+            <CountUp to={bestStreak(rounds)} />
+          </span>
           <span className="stat-label">best streak</span>
         </div>
       </div>
