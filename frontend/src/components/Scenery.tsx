@@ -1,4 +1,6 @@
 import type { CSSProperties } from 'react'
+import ArcadeFx from './ArcadeFx'
+import Starfield from './Starfield'
 
 // The moving scenery behind animated themes. Every scene is always in the page
 // but hidden unless its theme is active (see index.css), so hovering a theme in
@@ -78,6 +80,54 @@ export default function Scenery() {
         <span className="beam b4" />
         <Particles kind="bubble" count={24} seconds={[9, 18]} size={[3, 9]} sway={[4, 14]} />
       </div>
+
+      {/* The five that react to the game (effects.ts sets data-react and --streak). */}
+      <div className="scene scene-inferno">
+        <span className="fire-glow" />
+        <span className="heat" />
+        <div className="embers">
+          <Particles kind="ember" count={36} seconds={[6, 12]} size={[2, 5]} sway={[10, 40]} />
+        </div>
+        {/* Only show up once you're on a streak. */}
+        <div className="embers hot">
+          <Particles kind="ember" count={34} seconds={[3, 6]} size={[3, 7]} sway={[15, 50]} />
+        </div>
+        <span className="smoke" />
+      </div>
+
+      <div className="scene scene-arcade">
+        <Particles kind="pixel" count={40} seconds={[1.5, 4]} size={[2, 4]} />
+        <span className="arcade-floor" />
+      </div>
+
+      <div className="scene scene-cyberpunk">
+        <span className="cyber-haze" />
+        <span className="neon-sign">アウトコード</span>
+        <span className="glitch-bar g1" />
+        <span className="glitch-bar g2" />
+        <span className="glitch-bar g3" />
+        <span className="scan-sweep" />
+        <span className="tear" />
+      </div>
+
+      <div className="scene scene-hyperspace">
+        <Starfield />
+        <span className="warp-glow" />
+        <span className="stall" />
+      </div>
+
+      <div className="scene scene-velvet">
+        <span className="silk s1" />
+        <span className="silk s2" />
+        <span className="silk s3" />
+        <div className="dust-layer">
+          <Particles kind="dust" count={34} seconds={[18, 36]} size={[1.5, 3.5]} sway={[10, 30]} />
+        </div>
+        <span className="velvet-shine" />
+        <span className="velvet-dim" />
+      </div>
+
+      <ArcadeFx />
     </div>
   )
 }

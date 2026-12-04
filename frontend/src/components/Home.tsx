@@ -1,7 +1,10 @@
 import { useCallback, useEffect, useState, type RefObject } from 'react'
 import { api, type Profile } from '../lib/api'
+import { victory } from '../lib/effects'
 import { finishingSignup } from '../lib/guest'
 import { savedSession, type PracticeSettings } from '../lib/practice'
+import { markTourSeen, tourSeen, tourSteps } from '../lib/tour'
+import About from './About'
 import CodeOff from './CodeOff'
 import CodeOffHub from './CodeOffHub'
 import Leaderboard from './Leaderboard'
@@ -14,7 +17,9 @@ import Queue from './Queue'
 import Room from './Room'
 import SaveProgress from './SaveProgress'
 import type { NavState, NavTarget } from './SideMenu'
+import Tour from './Tour'
 import UsernamePicker from './UsernamePicker'
+import Welcome from './Welcome'
 
 type Props = {
   effects: boolean
@@ -31,6 +36,7 @@ type Mode =
   | { kind: 'codeoffs' } // choose: vs a friend, host a room, join a room
   | { kind: 'room'; code: string }
   | { kind: 'leaderboard' }
+  | { kind: 'about' } // how it works
   | { kind: 'player'; username: string }
   | { kind: 'save'; reason: 'ranked' | null; step: 'email' | 'password' } // guest -> full account
 
@@ -64,6 +70,10 @@ export default function Home({ effects, navigateRef, onNavState }: Props) {
   const [creating, setCreating] = useState(false)
   const [attempt, setAttempt] = useState(0) // bump to retry loading the profile
   const [matchLive, setMatchLive] = useState(false)
+  // First visit: the welcome slides, then (if you want) the spotlight tour of the menu.
+  const [guide, setGuide] = useState<'welcome' | 'tour' | null>(() =>
+    tourSeen() ? null : 'welcome',
+  )
 
   useEffect(() => {
     let cancelled = false
@@ -140,6 +150,21 @@ export default function Home({ effects, navigateRef, onNavState }: Props) {
     }
   }
 
+  const startTour = useCallback(() => {
+    goToMenu()
+    setGuide('welcome')
+  }, [goToMenu])
+
+  const endGuide = useCallback(
+    (finished: boolean) => {
+      markTourSeen()
+      setGuide(null)
+      if (finished && effects) victory()
+    },
+    [effects],
+  )
+  const skipGuide = useCallback(() => endGuide(false), [endGuide])
+
   // Let the side menu drive the screens.
   useEffect(() => {
     navigateRef.current = (target: NavTarget) => {
@@ -155,7 +180,11 @@ export default function Home({ effects, navigateRef, onNavState }: Props) {
       else if (target === 'leaderboard') {
         setMatchInUrl(null)
         setMode({ kind: 'leaderboard' })
-      } else if (target === 'save') setMode({ kind: 'save', reason: null, step: 'email' })
+      } else if (target === 'about') {
+        setMatchInUrl(null)
+        setMode({ kind: 'about' })
+      } else if (target === 'tour') startTour()
+      else if (target === 'save') setMode({ kind: 'save', reason: null, step: 'email' })
       else if (profile?.username) openPlayer(profile.username)
     }
   })
@@ -219,8 +248,11 @@ export default function Home({ effects, navigateRef, onNavState }: Props) {
               busy={creating}
             />
             {error && <p className="auth-message">{error}</p>}
+            {guide === 'welcome' && <Welcome onTour={() => setGuide('tour')} onDone={skipGuide} />}
+            {guide === 'tour' && <Tour steps={tourSteps(guest)} onDone={endGuide} />}
           </>
         )}
+        {mode.kind === 'about' && <About onTour={startTour} onBack={goToMenu} />}
         {mode.kind === 'hub' && (
           <PracticeHub
             onStart={(settings) => setMode({ kind: 'practice', settings })}

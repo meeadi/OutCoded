@@ -31,6 +31,14 @@ export default function SiteFooter({ username, guest, showMenu, onNavigate }: Pr
         )}
       </p>
       <p className="footer-links">
+          {!confirmLeave && (
+          <>
+            <button className="link" onClick={() => onNavigate('about')}>
+              how it works
+            </button>{' '}
+            ·{' '}
+          </>
+        )}
         {showMenu && !confirmLeave && (
           <>
             <button className="link" onClick={() => onNavigate('menu')}>

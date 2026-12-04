@@ -3534,3 +3534,1632 @@ html[data-fx='off'] .radar-dot {
     grid-template-columns: 1fr;
   }
 }
+
+
+/* ---------- Welcome, tour, help and "how it works" ---------- */
+
+/* A title that glitches in: two colored copies jitter over it, then vanish. */
+.glitch {
+  position: relative;
+}
+
+.glitch::before,
+.glitch::after {
+  content: attr(data-text);
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.glitch::before {
+  color: var(--accent);
+  animation: glitch-a 0.8s steps(2, end) 0.1s;
+}
+
+.glitch::after {
+  color: var(--correct);
+  animation: glitch-b 0.8s steps(2, end) 0.1s;
+}
+
+@keyframes glitch-a {
+  0% { opacity: 0.9; transform: translate(-4px, -2px); clip-path: inset(0 0 55% 0); }
+  35% { transform: translate(5px, 1px); clip-path: inset(45% 0 15% 0); }
+  70% { transform: translate(-2px, 2px); clip-path: inset(10% 0 70% 0); }
+  100% { opacity: 0; transform: none; clip-path: inset(0); }
+}
+
+@keyframes glitch-b {
+  0% { opacity: 0.9; transform: translate(4px, 2px); clip-path: inset(60% 0 0 0); }
+  35% { transform: translate(-5px, -1px); clip-path: inset(20% 0 50% 0); }
+  70% { transform: translate(3px, -2px); clip-path: inset(75% 0 5% 0); }
+  100% { opacity: 0; transform: none; clip-path: inset(0); }
+}
+
+/* The welcome: a card over a blurred page. */
+.welcome {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background: color-mix(in srgb, var(--bg) 70%, transparent);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  animation: welcome-in 0.4s ease-out;
+}
+
+@keyframes welcome-in {
+  from { opacity: 0; }
+}
+
+.welcome-card {
+  position: relative;
+  width: 560px;
+  max-width: 100%;
+  max-height: calc(100dvh - 32px);
+  overflow-y: auto;
+  padding: 28px 28px 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  background: var(--surface);
+  border: 1px solid color-mix(in srgb, var(--accent) 35%, transparent);
+  border-radius: calc(var(--radius) + 6px);
+  box-shadow: 0 30px 80px -20px rgba(0, 0, 0, 0.7), var(--glow);
+  animation: card-drop 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+  touch-action: pan-y;
+}
+
+@keyframes card-drop {
+  from { opacity: 0; transform: translateY(-40px) scale(0.92) rotate(-2deg); }
+}
+
+.welcome-skip {
+  position: absolute;
+  top: 14px;
+  right: 18px;
+}
+
+.welcome-slide {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-height: 330px;
+}
+
+.welcome-slide.next {
+  animation: slide-from-right 0.5s cubic-bezier(0.2, 0.9, 0.3, 1.2);
+}
+
+.welcome-slide.back {
+  animation: slide-from-left 0.5s cubic-bezier(0.2, 0.9, 0.3, 1.2);
+}
+
+@keyframes slide-from-right {
+  from { opacity: 0; transform: translateX(70px) skewX(-8deg); filter: blur(6px); }
+}
+
+@keyframes slide-from-left {
+  from { opacity: 0; transform: translateX(-70px) skewX(8deg); filter: blur(6px); }
+}
+
+.welcome-title {
+  font-size: 1.7rem;
+  color: var(--text);
+}
+
+.welcome-sub {
+  color: var(--sub);
+  line-height: 1.5;
+}
+
+.welcome-sub em {
+  color: var(--accent);
+  font-style: normal;
+  font-weight: 700;
+}
+
+/* Slide 1: the code types itself. */
+.welcome-code {
+  margin: 0;
+  padding: 14px 16px;
+  border-radius: var(--radius);
+  background: var(--bg);
+  font-size: 0.85rem;
+  overflow: hidden;
+}
+
+.type-line {
+  display: block;
+  width: 0;
+  overflow: hidden;
+  white-space: pre;
+  border-right: 2px solid transparent;
+  animation:
+    type calc(var(--n) * 40ms) steps(var(--n), end) var(--start) forwards,
+    type-caret 0.5s step-end var(--start) calc(var(--n) * 80ms / 500ms + 1);
+}
+
+@keyframes type {
+  to { width: calc(var(--n) * 1ch + 2px); }
+}
+
+@keyframes type-caret {
+  50% { border-right-color: var(--accent); }
+}
+
+.welcome-options {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.welcome-option {
+  position: relative;
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  padding: 10px 12px;
+  border-radius: var(--radius);
+  border: 2px solid color-mix(in srgb, var(--sub) 25%, transparent);
+  background: var(--bg);
+  font-size: 0.9rem;
+  animation: option-drop 0.4s cubic-bezier(0.34, 1.56, 0.64, 1) calc(3.2s + var(--i) * 0.1s) both;
+}
+
+@keyframes option-drop {
+  from { opacity: 0; transform: translateY(-14px) scale(0.9); }
+}
+
+.welcome-option.right {
+  animation:
+    option-drop 0.4s cubic-bezier(0.34, 1.56, 0.64, 1) calc(3.2s + var(--i) * 0.1s) both,
+    option-right 0.6s ease-out 4.3s forwards;
+}
+
+@keyframes option-right {
+  0% { transform: scale(1); }
+  40% { transform: scale(1.08); border-color: var(--correct); box-shadow: 0 0 24px var(--correct); }
+  100% { transform: scale(1); border-color: var(--correct); box-shadow: 0 0 0 transparent; }
+}
+
+.welcome-plus {
+  position: absolute;
+  right: 10px;
+  color: var(--correct);
+  font-weight: 700;
+  opacity: 0;
+  animation: plus-float 1.2s ease-out 4.5s forwards;
+}
+
+@keyframes plus-float {
+  0% { opacity: 0; transform: translateY(6px) scale(0.6); }
+  30% { opacity: 1; transform: translateY(-10px) scale(1.25); }
+  100% { opacity: 1; transform: translateY(-4px) scale(1); }
+}
+
+.welcome-why {
+  color: var(--sub);
+  font-size: 0.85rem;
+  opacity: 0;
+  animation: reveal 0.5s ease-out 5s forwards;
+}
+
+/* Fade up from invisible and stay (the site's fade-in only sets a starting point). */
+@keyframes reveal {
+  from { transform: translateY(6px); }
+  to { opacity: 1; transform: none; }
+}
+
+/* Slide 2: the points race. */
+.welcome-race {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin: 6px 0;
+}
+
+.race-row {
+  display: grid;
+  grid-template-columns: 9.5em 1fr 3.5em;
+  align-items: center;
+  gap: 12px;
+  font-size: 0.9rem;
+  animation: fade-in 0.3s ease-out calc(0.4s + var(--i) * 0.15s) both;
+}
+
+.race-time {
+  color: var(--sub);
+  font-size: 0.75rem;
+}
+
+.race-track {
+  height: 12px;
+  border-radius: 6px;
+  background: var(--bg);
+  overflow: hidden;
+}
+
+.race-fill {
+  display: block;
+  height: 100%;
+  width: 0;
+  border-radius: 6px;
+  background: linear-gradient(90deg, var(--accent), var(--correct));
+  animation: race 1.1s cubic-bezier(0.2, 0.8, 0.2, 1) calc(0.9s + var(--i) * 0.35s) forwards;
+}
+
+@keyframes race {
+  to { width: var(--w); }
+}
+
+.race-points {
+  text-align: right;
+  font-weight: 700;
+  color: var(--correct);
+  opacity: 0;
+  animation: points-pop 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) calc(2s + var(--i) * 0.35s) forwards;
+}
+
+.race-row.wrong .race-points {
+  color: var(--wrong);
+  animation:
+    points-pop 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) calc(2s + var(--i) * 0.35s) forwards,
+    shake 0.4s ease-in-out calc(2.4s + var(--i) * 0.35s);
+}
+
+@keyframes points-pop {
+  0% { opacity: 0; transform: scale(0.3); }
+  100% { opacity: 1; transform: scale(1); }
+}
+
+.welcome-late {
+  opacity: 0;
+  animation: reveal 0.5s ease-out 3s forwards;
+}
+
+/* Slide 3: the four ways to play fly in from the corners. */
+.welcome-modes {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.welcome-mode {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 14px;
+  border-radius: calc(var(--radius) + 2px);
+  background: var(--bg);
+  border: 2px solid color-mix(in srgb, var(--accent) 30%, transparent);
+  animation: mode-fly 0.7s cubic-bezier(0.34, 1.56, 0.64, 1) calc(0.25s + var(--i) * 0.12s) both;
+  transition: transform 0.2s ease, border-color 0.2s ease;
+}
+
+.welcome-mode:hover {
+  transform: rotate(-2deg) scale(1.04);
+  border-color: var(--accent);
+}
+
+@keyframes mode-fly {
+  from {
+    opacity: 0;
+    transform: translate(var(--x), var(--y)) rotate(var(--r)) scale(0.6);
+  }
+}
+
+.welcome-mode-name {
+  font-weight: 700;
+  color: var(--accent);
+}
+
+.welcome-mode-text {
+  font-size: 0.8rem;
+  color: var(--sub);
+}
+
+/* Back, dots, next. */
+.welcome-nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.welcome-nav .link:disabled {
+  visibility: hidden;
+}
+
+.welcome-dots {
+  display: flex;
+  gap: 8px;
+}
+
+.welcome-dot {
+  width: 9px;
+  height: 9px;
+  padding: 0;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--sub) 50%, transparent);
+  transition: width 0.3s cubic-bezier(0.34, 1.56, 0.64, 1), background 0.2s ease;
+}
+
+.welcome-dot.on {
+  width: 26px;
+  background: var(--accent);
+}
+
+.welcome-later {
+  align-self: center;
+}
+
+/* The tour: everything dark except the spotlight, which springs between stops. */
+.tour {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+}
+
+.tour-dim {
+  position: fixed;
+  inset: 0;
+  background: rgba(5, 6, 10, 0.72);
+}
+
+.tour-hole {
+  position: fixed;
+  border-radius: calc(var(--radius) + 8px);
+  box-shadow: 0 0 0 200vmax rgba(5, 6, 10, 0.72);
+  pointer-events: none;
+  transition:
+    top 0.55s cubic-bezier(0.34, 1.4, 0.64, 1),
+    left 0.55s cubic-bezier(0.34, 1.4, 0.64, 1),
+    width 0.55s cubic-bezier(0.34, 1.4, 0.64, 1),
+    height 0.55s cubic-bezier(0.34, 1.4, 0.64, 1);
+}
+
+/* A ring that keeps pulsing out from the spotlight. */
+.tour-hole::after {
+  content: '';
+  position: absolute;
+  inset: -4px;
+  border: 2px solid var(--accent);
+  border-radius: inherit;
+  animation: tour-ring 1.6s ease-out infinite;
+}
+
+@keyframes tour-ring {
+  from { opacity: 0.9; transform: scale(1); }
+  to { opacity: 0; transform: scale(1.18); }
+}
+
+.tour-bubble {
+  position: fixed;
+  padding: 16px 18px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  background: var(--surface);
+  border: 1px solid color-mix(in srgb, var(--accent) 55%, transparent);
+  border-radius: calc(var(--radius) + 6px);
+  box-shadow: 0 20px 50px -10px rgba(0, 0, 0, 0.65);
+  animation: bubble-in 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+
+.tour-bubble.below {
+  transform-origin: var(--arrow) top;
+}
+
+.tour-bubble.above {
+  transform-origin: var(--arrow) bottom;
+}
+
+@keyframes bubble-in {
+  from { opacity: 0; transform: scale(0.6); }
+}
+
+/* The little arrow pointing at the spotlight. */
+.tour-bubble::before {
+  content: '';
+  position: absolute;
+  left: calc(var(--arrow) - 8px);
+  width: 14px;
+  height: 14px;
+  background: var(--surface);
+  transform: rotate(45deg);
+}
+
+.tour-bubble.below::before {
+  top: -8px;
+  border-left: 1px solid color-mix(in srgb, var(--accent) 55%, transparent);
+  border-top: 1px solid color-mix(in srgb, var(--accent) 55%, transparent);
+}
+
+.tour-bubble.above::before {
+  bottom: -8px;
+  border-right: 1px solid color-mix(in srgb, var(--accent) 55%, transparent);
+  border-bottom: 1px solid color-mix(in srgb, var(--accent) 55%, transparent);
+}
+
+.tour-count {
+  font-size: 0.7rem;
+  color: var(--sub);
+  letter-spacing: 0.1em;
+}
+
+.tour-title {
+  color: var(--accent);
+  font-size: 1.1rem;
+}
+
+.tour-text {
+  color: var(--text);
+  font-size: 0.85rem;
+  line-height: 1.5;
+}
+
+.tour-actions {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-top: 8px;
+}
+
+.tour-spacer {
+  flex: 1;
+}
+
+/* The "?" in the header and its little menu. */
+.help {
+  position: relative;
+}
+
+.help-button {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  border: 1px solid color-mix(in srgb, var(--sub) 60%, transparent);
+  color: var(--sub);
+  font-size: 0.8rem;
+  font-weight: 700;
+  line-height: 1;
+  transition: color 0.15s ease, border-color 0.15s ease, transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.help-button:hover,
+.help-button[aria-expanded="true"] {
+  color: var(--accent);
+  border-color: var(--accent);
+  transform: rotate(14deg) scale(1.12);
+}
+
+.help-menu {
+  position: absolute;
+  top: 100%;
+  right: -60px;
+  z-index: 40;
+  width: min(260px, calc(100vw - 32px));
+  margin-top: 10px;
+  padding: 6px;
+  display: grid;
+  gap: 2px;
+  background: var(--surface);
+  border: 1px solid var(--edge);
+  border-radius: calc(var(--radius) + 2px);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(-6px) scale(0.97);
+  transform-origin: top right;
+  transition: opacity 0.16s ease, transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), visibility 0.16s;
+}
+
+.help-menu.open {
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+  transition-property: opacity, transform;
+}
+
+.help-item {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 9px 10px;
+  border-radius: var(--radius);
+  text-align: left;
+}
+
+.help-item:hover,
+.help-item:focus-visible {
+  background: var(--bg);
+}
+
+.help-item-name {
+  font-size: 0.85rem;
+  color: var(--text);
+}
+
+.help-item-hint {
+  font-size: 0.7rem;
+  color: var(--sub);
+}
+
+.help-note {
+  padding: 9px 10px;
+  font-size: 0.8rem;
+  color: var(--sub);
+}
+
+.help-keys {
+  padding: 8px 10px 4px;
+  border-top: 1px solid color-mix(in srgb, var(--sub) 20%, transparent);
+  font-size: 0.7rem;
+  color: var(--sub);
+}
+
+kbd {
+  display: inline-block;
+  min-width: 1.6em;
+  padding: 1px 5px;
+  border-radius: 4px;
+  border: 1px solid color-mix(in srgb, var(--sub) 45%, transparent);
+  border-bottom-width: 2px;
+  background: var(--bg);
+  color: var(--text);
+  font: inherit;
+  font-size: 0.9em;
+  text-align: center;
+}
+
+/* "How it works". */
+.about {
+  width: 640px;
+  max-width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  text-align: left;
+}
+
+.about-hero {
+  padding: 10px 0 6px;
+}
+
+.about-title {
+  font-size: 2rem;
+  line-height: 1.2;
+  margin: 6px 0 10px;
+}
+
+.about-lead {
+  color: var(--sub);
+}
+
+/* Each section rises in, a little tilted, as it scrolls into view. */
+.about-section {
+  padding: 20px 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  background: var(--surface);
+  border: 1px solid color-mix(in srgb, var(--sub) 18%, transparent);
+  border-radius: calc(var(--radius) + 4px);
+  box-shadow: var(--lift);
+  line-height: 1.6;
+  opacity: 0;
+  transform: translateY(40px) rotate(-1.5deg) scale(0.97);
+  transition: opacity 0.6s ease, transform 0.7s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.about-section:nth-of-type(even) {
+  transform: translateY(40px) rotate(1.5deg) scale(0.97);
+}
+
+.about-section.in {
+  opacity: 1;
+  transform: none;
+}
+
+.about-section h3 {
+  color: var(--accent);
+  font-size: 1.1rem;
+}
+
+.about-section strong {
+  color: var(--text);
+}
+
+.about-small {
+  font-size: 0.8rem;
+  color: var(--sub);
+}
+
+/* The points slider. */
+.about-points {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px;
+  border-radius: var(--radius);
+  background: var(--bg);
+}
+
+.about-slider {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-size: 0.85rem;
+  color: var(--sub);
+}
+
+.about-slider input {
+  width: 100%;
+  accent-color: var(--accent);
+}
+
+.about-points-total {
+  font-size: 0.9rem;
+  color: var(--sub);
+}
+
+.about-points-num {
+  display: inline-block;
+  font-size: 2rem;
+  font-weight: 700;
+  color: var(--correct);
+  animation: pop 0.25s ease-out;
+}
+
+.about-points-bar {
+  display: flex;
+  height: 26px;
+  border-radius: 6px;
+  overflow: hidden;
+  font-size: 0.7rem;
+  font-weight: 700;
+  color: var(--bg);
+}
+
+.about-points-base,
+.about-points-bonus {
+  display: flex;
+  align-items: center;
+  padding: 0 8px;
+  white-space: nowrap;
+  overflow: hidden;
+}
+
+.about-points-base {
+  flex: 0 0 50%;
+  background: var(--accent);
+}
+
+.about-points-bonus {
+  background: var(--correct);
+  transition: width 0.25s ease;
+}
+
+.about-modes {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.about-mode {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 12px;
+  border-radius: var(--radius);
+  background: var(--bg);
+  font-size: 0.8rem;
+  color: var(--sub);
+  line-height: 1.5;
+  transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.about-mode:hover {
+  transform: translateY(-3px) rotate(-0.6deg);
+}
+
+.about-mode strong {
+  font-size: 0.9rem;
+  color: var(--accent);
+}
+
+.about-keys {
+  line-height: 2;
+}
+
+.about-made {
+  color: var(--sub);
+  font-size: 0.85rem;
+}
+
+.about-made a {
+  color: var(--accent);
+}
+
+.about-actions {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  padding: 10px 0;
+}
+
+@media (max-width: 600px) {
+  .welcome-card {
+    padding: 24px 18px 18px;
+  }
+
+  .welcome-title {
+    font-size: 1.35rem;
+  }
+
+  .welcome-code {
+    font-size: 0.7rem;
+  }
+
+  .welcome-slide {
+    min-height: 0;
+  }
+
+  .race-row {
+    grid-template-columns: 7em 1fr 3em;
+    font-size: 0.8rem;
+  }
+
+  .about-title {
+    font-size: 1.5rem;
+  }
+
+  .about-modes {
+    grid-template-columns: 1fr;
+  }
+
+  .about-section {
+    padding: 16px;
+  }
+}
+
+/* fx off (or reduced motion): no bouncing, typing or glitching. Things just appear,
+   already in their final state. */
+html[data-fx="off"] .welcome,
+html[data-fx="off"] .welcome *,
+html[data-fx="off"] .welcome *::before,
+html[data-fx="off"] .welcome *::after,
+html[data-fx="off"] .tour *,
+html[data-fx="off"] .tour *::after,
+html[data-fx="off"] .about *,
+html[data-fx="off"] .about *::before,
+html[data-fx="off"] .about *::after {
+  animation-duration: 1ms !important;
+  animation-delay: 0s !important;
+  animation-iteration-count: 1 !important;
+}
+
+html[data-fx="off"] .tour-hole,
+html[data-fx="off"] .about-section {
+  transition: none;
+}
+
+html[data-fx="off"] .about-section {
+  opacity: 1;
+  transform: none;
+}
+
+
+/* ---------- Five themes that react to the game ----------
+   lib/effects.ts sets <html data-react="right|wrong|streak|win"> for a moment after
+   each answer, and --streak (0-8) for how hot you are. These themes listen. */
+
+[data-theme="inferno"] {
+  --bg: #140504;
+  --surface: #241009;
+  --text: #ffe2c8;
+  --sub: #b07a5e;
+  --accent: #ff6a1a;
+  --correct: #ffd166;
+  --wrong: #ff3b3b;
+  --radius: 8px;
+  --edge: rgba(255, 106, 26, 0.18);
+  --glow: 0 0 10px rgba(255, 106, 26, 0.7), 0 0 30px rgba(255, 60, 0, 0.35);
+  --lift: 0 0 18px rgba(255, 80, 20, 0.12);
+  --display: "Bebas Neue", sans-serif;
+  --display-adjust: none; /* all capitals already: the usual size is right */
+}
+
+[data-theme="arcade"] {
+  --bg: #0b0b2e;
+  --surface: #17174a;
+  --text: #f4f4ff;
+  --sub: #8c8cc8;
+  --accent: #ffd23f;
+  --correct: #3ef07a;
+  --wrong: #ff4d6d;
+  --radius: 0px;
+  --edge: #2e2e7a;
+  --glow: 3px 3px 0 #ff3df2;
+  --lift: 5px 5px 0 #000;
+  --display: "Press Start 2P", monospace;
+  --display-adjust: 0.4;
+}
+
+[data-theme="cyberpunk"] {
+  --bg: #07070c;
+  --surface: #101019;
+  --text: #e9fbff;
+  --sub: #7c8aa0;
+  --accent: #fcee0a;
+  --correct: #00f0ff;
+  --wrong: #ff2a6d;
+  --radius: 0px;
+  --edge: rgba(0, 240, 255, 0.25);
+  --glow: 0 0 8px rgba(252, 238, 10, 0.6);
+  --lift: 0 0 0 1px rgba(0, 240, 255, 0.12);
+  --display: "Chakra Petch", sans-serif;
+  --display-adjust: 0.56;
+}
+
+[data-theme="hyperspace"] {
+  --bg: #04040f;
+  --surface: #12142e;
+  --text: #e8ecff;
+  --sub: #7f86b8;
+  --accent: #8ab4ff;
+  --correct: #5cf2c2;
+  --wrong: #ff6b8b;
+  --radius: 12px;
+  --edge: rgba(138, 180, 255, 0.2);
+  --glow: 0 0 12px rgba(138, 180, 255, 0.6);
+  --lift: 0 8px 30px -12px rgba(0, 0, 0, 0.8);
+  --display: "Orbitron", sans-serif;
+  --display-adjust: 0.5;
+}
+
+[data-theme="velvet"] {
+  --bg: #1c0610;
+  --surface: #2c0b19;
+  --text: #f6e7d4;
+  --sub: #b48c8f;
+  --accent: #d9b25f;
+  --correct: #b8d48a;
+  --wrong: #e0566e;
+  --radius: 3px;
+  --edge: rgba(217, 178, 95, 0.28);
+  --glow: 0 0 14px rgba(217, 178, 95, 0.35);
+  --lift: 0 14px 40px -18px rgba(0, 0, 0, 0.9);
+  --display: "Cormorant Garamond", serif;
+  --display-adjust: 0.6;
+}
+
+/* Their own lettering for names and titles. Code and answers stay monospace. */
+:is([data-theme="inferno"], [data-theme="arcade"], [data-theme="cyberpunk"], [data-theme="hyperspace"], [data-theme="velvet"])
+  :is(.logo, .typed-logo, .mode-name, .segment-name, .auth-title, .over-title, .countdown, .verdict,
+    .room-you, .tour-title, .welcome-title, .about-title, .about-section h3, .welcome-mode-name,
+    .side-label, .theme-name, .btn-primary, .podium-name) {
+  font-family: var(--display);
+  font-size-adjust: var(--display-adjust);
+}
+
+/* Fifteen themes: let the picker scroll if the window is short. */
+.theme-menu {
+  max-height: calc(100dvh - 90px);
+  overflow-y: auto;
+}
+
+[data-theme="inferno"] .scene-inferno,
+[data-theme="arcade"] .scene-arcade,
+[data-theme="cyberpunk"] .scene-cyberpunk,
+[data-theme="hyperspace"] .scene-hyperspace,
+[data-theme="velvet"] .scene-velvet {
+  display: block;
+}
+
+/* --- Inferno: the fire grows with your streak. A miss puts it out in a puff of smoke. --- */
+[data-theme="inferno"] .backdrop {
+  background: linear-gradient(180deg, #140504 0%, #1f0705 55%, #3a0c05 100%);
+}
+
+.fire-glow {
+  position: absolute;
+  left: -10%;
+  right: -10%;
+  bottom: -10vh;
+  height: calc(30vh + var(--streak, 0) * 7vh);
+  background: radial-gradient(
+    ellipse 60% 100% at 50% 100%,
+    rgba(255, 130, 40, 0.6),
+    rgba(255, 60, 10, 0.28) 45%,
+    transparent 75%
+  );
+  opacity: calc(0.55 + var(--streak, 0) * 0.055);
+  transform-origin: bottom;
+  transition: height 1.2s ease, opacity 0.8s ease;
+  animation: flicker 2.6s ease-in-out infinite alternate;
+}
+
+@keyframes flicker {
+  0% { transform: scale(1, 1); }
+  30% { transform: scale(0.98, 1.06); }
+  60% { transform: scale(1.01, 0.96); }
+  100% { transform: scale(1.02, 1.04); }
+}
+
+.heat {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 45vh;
+  background: repeating-linear-gradient(0deg, transparent 0 18px, rgba(255, 150, 70, 0.04) 18px 22px);
+  filter: blur(3px);
+  mask-image: linear-gradient(to top, black, transparent);
+  animation: heat-rise 1.4s linear infinite;
+}
+
+@keyframes heat-rise {
+  to { background-position: 0 -44px; }
+}
+
+.embers {
+  position: absolute;
+  inset: 0;
+  transition: opacity 0.8s ease;
+}
+
+.embers.hot {
+  opacity: clamp(0, calc((var(--streak, 0) - 2) / 4), 1);
+}
+
+.ember {
+  top: 105vh;
+  animation: rise var(--d) linear var(--delay) infinite;
+}
+
+.ember > span {
+  width: var(--s);
+  height: var(--s);
+  border-radius: 50%;
+  background: radial-gradient(circle, #fff3c4 0%, #ffb347 40%, #ff5a1a 70%, transparent 72%);
+  box-shadow: 0 0 6px 2px rgba(255, 120, 30, 0.55);
+  animation:
+    wobble calc(var(--d) / 3) ease-in-out var(--delay) infinite alternate,
+    ember-blink 1.3s ease-in-out var(--delay) infinite alternate;
+}
+
+@keyframes ember-blink {
+  from { opacity: 0.35; }
+  to { opacity: 1; }
+}
+
+.smoke {
+  position: absolute;
+  left: 5%;
+  right: 5%;
+  bottom: -15vh;
+  height: 60vh;
+  background:
+    radial-gradient(ellipse at 30% 70%, rgba(130, 120, 115, 0.55), transparent 55%),
+    radial-gradient(ellipse at 65% 60%, rgba(100, 95, 90, 0.5), transparent 50%),
+    radial-gradient(ellipse at 50% 85%, rgba(150, 140, 135, 0.45), transparent 60%);
+  filter: blur(18px);
+  opacity: 0;
+}
+
+[data-theme="inferno"][data-react="right"] .fire-glow,
+[data-theme="inferno"][data-react="streak"] .fire-glow,
+[data-theme="inferno"][data-react="win"] .fire-glow {
+  animation:
+    flicker 2.6s ease-in-out infinite alternate,
+    flare 0.9s ease-out;
+}
+
+@keyframes flare {
+  25% { filter: brightness(1.9) saturate(1.3); transform: scale(1.05, 1.35); }
+}
+
+[data-theme="inferno"][data-react="wrong"] .smoke {
+  animation: smoke-puff 1.6s ease-out;
+}
+
+@keyframes smoke-puff {
+  0% { opacity: 0; transform: translateY(10vh) scale(0.8); }
+  25% { opacity: 0.9; }
+  100% { opacity: 0; transform: translateY(-30vh) scale(1.4); }
+}
+
+[data-theme="inferno"][data-react="wrong"] .embers,
+[data-theme="inferno"][data-react="wrong"] .fire-glow {
+  opacity: 0.12;
+}
+
+[data-theme="inferno"] :is(.logo span, .mode-name, .over-title) {
+  text-shadow: 0 0 14px rgba(255, 106, 26, 0.55);
+}
+
+[data-theme="inferno"] .mode:not(:disabled):hover {
+  box-shadow: 0 0 26px -4px rgba(255, 106, 26, 0.55);
+}
+
+[data-theme="inferno"] :is(.mode-name, .over-title, .welcome-title, .about-title, .logo) {
+  letter-spacing: 0.05em;
+}
+
+/* --- Arcade: pixels, a CRT glass, and big words when something happens. --- */
+[data-theme="arcade"] .backdrop {
+  background: radial-gradient(ellipse at 50% 120%, #2a1a6e 0%, transparent 60%), #0b0b2e;
+}
+
+.pixel {
+  animation: blink-pixel var(--d) steps(1) var(--delay) infinite;
+}
+
+.pixel > span {
+  width: var(--s);
+  height: var(--s);
+  background: #fff;
+}
+
+@keyframes blink-pixel {
+  0%, 100% { opacity: 0.25; }
+  50% { opacity: 1; }
+}
+
+.arcade-floor {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 18vh;
+  background:
+    linear-gradient(#ff3df2 2px, transparent 2px) 0 0 / 100% 24px,
+    linear-gradient(90deg, rgba(255, 61, 242, 0.6) 2px, transparent 2px) 0 0 / 48px 100%;
+  mask-image: linear-gradient(to top, black, transparent);
+  opacity: 0.3;
+  animation: floor-scroll 1s steps(4) infinite;
+}
+
+@keyframes floor-scroll {
+  to { background-position: 0 24px, 48px 0; }
+}
+
+[data-theme="arcade"] .overlay {
+  display: block;
+  background:
+    repeating-linear-gradient(to bottom, transparent 0 2px, rgba(0, 0, 0, 0.16) 2px 4px),
+    radial-gradient(ellipse at center, transparent 62%, rgba(0, 0, 0, 0.55) 100%);
+}
+
+[data-theme="arcade"] .mode {
+  border-width: 3px;
+  transition: transform 0.08s steps(2), box-shadow 0.08s steps(2), border-color 0.1s;
+}
+
+[data-theme="arcade"] .mode:not(:disabled):hover {
+  transform: translate(-3px, -3px);
+  box-shadow: 8px 8px 0 #000;
+  border-color: var(--accent);
+}
+
+[data-theme="arcade"] .btn-primary:not(:disabled):active {
+  transform: translate(4px, 4px);
+  box-shadow: none;
+}
+
+[data-theme="arcade"] :is(.mode-name, .over-title, .welcome-title, .about-title, .logo) {
+  line-height: 1.6;
+}
+
+.arcade-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 55;
+  display: none;
+  pointer-events: none;
+}
+
+[data-theme="arcade"] .arcade-layer {
+  display: block;
+}
+
+.arcade-pop {
+  position: absolute;
+  left: 50%;
+  top: 30%;
+}
+
+.arcade-text {
+  position: absolute;
+  left: 0;
+  top: 0;
+  translate: -50% -50%;
+  font-family: "Press Start 2P", monospace;
+  font-size: clamp(20px, 5vw, 44px);
+  color: #ffd23f;
+  text-shadow: 4px 4px 0 #000, -2px -2px 0 #ff3df2;
+  white-space: nowrap;
+  animation: arcade-pop 1.4s steps(12) forwards;
+}
+
+.arcade-pop.wrong .arcade-text {
+  color: #ff4d6d;
+  text-shadow: 4px 4px 0 #000;
+  animation: arcade-miss 1.2s steps(10) forwards;
+}
+
+.arcade-pop.streak .arcade-text,
+.arcade-pop.win .arcade-text {
+  color: #3ef07a;
+  animation:
+    arcade-combo 1.5s steps(14) forwards,
+    arcade-rainbow 0.3s steps(3) infinite;
+}
+
+@keyframes arcade-pop {
+  0% { transform: scale(0.4); opacity: 0; }
+  15% { transform: scale(1.25); opacity: 1; }
+  30% { transform: scale(1); }
+  75% { opacity: 1; transform: translateY(-20px); }
+  100% { opacity: 0; transform: translateY(-50px); }
+}
+
+@keyframes arcade-miss {
+  0% { opacity: 0; }
+  10% { opacity: 1; transform: translateX(-14px); }
+  20% { transform: translateX(14px); }
+  30% { transform: translateX(-9px); }
+  40% { transform: translateX(9px); }
+  50% { transform: none; }
+  80% { opacity: 1; }
+  100% { opacity: 0; transform: translateY(24px); }
+}
+
+@keyframes arcade-combo {
+  0% { transform: scale(0) rotate(-12deg); opacity: 0; }
+  20% { transform: scale(1.4) rotate(4deg); opacity: 1; }
+  35% { transform: scale(1) rotate(-2deg); }
+  50%, 75% { transform: scale(1.08); opacity: 1; }
+  100% { opacity: 0; transform: translateY(-40px); }
+}
+
+@keyframes arcade-rainbow {
+  to { filter: hue-rotate(360deg); }
+}
+
+/* Square pixel coins, shaded like an old sprite. */
+.coin {
+  position: absolute;
+  left: -7px;
+  top: -7px;
+  width: 14px;
+  height: 14px;
+  background: #ffd23f;
+  box-shadow: inset -3px -3px 0 #c9971c, inset 3px 3px 0 #fff3a8, 2px 2px 0 #000;
+  opacity: 0;
+  animation: coin-fly 1s steps(10) calc(var(--i) * 35ms) forwards;
+}
+
+@keyframes coin-fly {
+  0% { opacity: 1; transform: translate(0, 0); }
+  45% { opacity: 1; transform: translate(var(--dx), -110px); }
+  100% { opacity: 0; transform: translate(calc(var(--dx) * 1.6), 90px); }
+}
+
+/* --- Cyberpunk: haze, a flickering neon sign, glitches. A miss tears the screen. --- */
+[data-theme="cyberpunk"] .backdrop {
+  background: linear-gradient(180deg, #07070c, #0c0a14);
+}
+
+.cyber-haze {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 50% 40% at 85% 20%, rgba(255, 42, 109, 0.16), transparent 70%),
+    radial-gradient(ellipse 60% 50% at 10% 90%, rgba(0, 240, 255, 0.12), transparent 70%),
+    repeating-linear-gradient(90deg, rgba(0, 240, 255, 0.035) 0 1px, transparent 1px 64px),
+    repeating-linear-gradient(0deg, rgba(0, 240, 255, 0.035) 0 1px, transparent 1px 64px);
+}
+
+.neon-sign {
+  position: absolute;
+  right: 3vw;
+  top: 14vh;
+  writing-mode: vertical-rl;
+  font-family: "Chakra Petch", sans-serif;
+  font-weight: 700;
+  font-size: clamp(28px, 5vw, 64px);
+  letter-spacing: 0.15em;
+  color: #fcee0a;
+  opacity: 0.45;
+  text-shadow: 0 0 8px rgba(252, 238, 10, 0.8), 0 0 28px rgba(252, 238, 10, 0.5);
+  animation: sign-flicker 7s linear infinite;
+}
+
+@keyframes sign-flicker {
+  0%, 18%, 22%, 62%, 64%, 66%, 100% { opacity: 0.45; }
+  20%, 63%, 65% { opacity: 0.1; }
+}
+
+[data-theme="cyberpunk"][data-react="streak"] .neon-sign,
+[data-theme="cyberpunk"][data-react="win"] .neon-sign {
+  animation: sign-blaze 1.6s steps(1) forwards;
+}
+
+@keyframes sign-blaze {
+  0% { opacity: 0.1; }
+  10% { opacity: 1; }
+  15% { opacity: 0.2; }
+  25%, 100% {
+    opacity: 1;
+    text-shadow: 0 0 12px #fcee0a, 0 0 40px #fcee0a, 0 0 90px rgba(252, 238, 10, 0.6);
+  }
+}
+
+.glitch-bar {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: linear-gradient(90deg, transparent, #00f0ff 20%, #ff2a6d 60%, transparent);
+  opacity: 0;
+}
+
+.g1 {
+  top: 23%;
+  animation: glitch-flash 6s steps(1) infinite;
+}
+
+.g2 {
+  top: 61%;
+  height: 8px;
+  animation: glitch-flash 9s steps(1) 2s infinite;
+}
+
+.g3 {
+  top: 84%;
+  animation: glitch-flash 7.5s steps(1) 4s infinite;
+}
+
+@keyframes glitch-flash {
+  0%, 94%, 100% { opacity: 0; transform: none; }
+  95% { opacity: 0.9; transform: translateX(-6%); }
+  97% { opacity: 0.6; transform: translateX(4%) scaleY(2); }
+  99% { opacity: 0; }
+}
+
+.scan-sweep {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: -12%;
+  height: 12%;
+  background: linear-gradient(180deg, transparent, rgba(0, 240, 255, 0.3), transparent);
+  opacity: 0;
+}
+
+[data-theme="cyberpunk"][data-react="right"] .scan-sweep,
+[data-theme="cyberpunk"][data-react="streak"] .scan-sweep,
+[data-theme="cyberpunk"][data-react="win"] .scan-sweep {
+  animation: sweep 0.9s ease-out;
+}
+
+@keyframes sweep {
+  0% { opacity: 1; top: -12%; }
+  100% { opacity: 0; top: 105%; }
+}
+
+.tear {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  background: repeating-linear-gradient(
+    0deg,
+    transparent 0 22px,
+    rgba(255, 42, 109, 0.35) 22px 26px,
+    transparent 26px 60px,
+    rgba(0, 240, 255, 0.3) 60px 63px
+  );
+}
+
+[data-theme="cyberpunk"][data-react="wrong"] .tear {
+  animation: tear 0.5s steps(5);
+}
+
+@keyframes tear {
+  0% { opacity: 1; transform: translateX(-3%); }
+  40% { transform: translateX(4%) skewX(-8deg); }
+  80% { opacity: 0.6; transform: translateX(-2%); }
+  100% { opacity: 0; }
+}
+
+/* A miss also splits the whole page into red and cyan for a moment. */
+html[data-theme="cyberpunk"][data-react="wrong"] .app {
+  animation: rgb-split 0.45s steps(4);
+}
+
+@keyframes rgb-split {
+  0% { filter: drop-shadow(5px 0 0 rgba(255, 42, 109, 0.85)) drop-shadow(-5px 0 0 rgba(0, 240, 255, 0.85)); transform: translateX(-4px); }
+  50% { filter: drop-shadow(-4px 0 0 rgba(255, 42, 109, 0.85)) drop-shadow(4px 0 0 rgba(0, 240, 255, 0.85)); transform: translateX(4px) skewX(-2deg); }
+  100% { filter: none; transform: none; }
+}
+
+/* Cut corners on the cards and buttons. */
+[data-theme="cyberpunk"] :is(.mode, .option, .about-section, .welcome-card) {
+  clip-path: polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 14px 100%, 0 calc(100% - 14px));
+}
+
+[data-theme="cyberpunk"] .btn-primary {
+  clip-path: polygon(0 0, calc(100% - 8px) 0, 100% 8px, 100% 100%, 8px 100%, 0 calc(100% - 8px));
+}
+
+[data-theme="cyberpunk"] :is(.logo, .mode-name, .over-title, .welcome-title, .about-title) {
+  text-shadow: 1.5px 0 rgba(255, 42, 109, 0.7), -1.5px 0 rgba(0, 240, 255, 0.7);
+}
+
+[data-theme="cyberpunk"] .logo {
+  animation: logo-glitch 6s steps(1) infinite;
+}
+
+@keyframes logo-glitch {
+  0%, 95%, 100% { transform: none; clip-path: none; }
+  96% { transform: translateX(3px); clip-path: inset(0 0 55% 0); }
+  97% { transform: translateX(-3px); clip-path: inset(45% 0 0 0); }
+  98% { transform: translateX(2px); }
+}
+
+/* --- Hyperspace: the starfield is drawn in Starfield.tsx. Cards are frosted glass. --- */
+[data-theme="hyperspace"] .backdrop {
+  background: radial-gradient(ellipse at 50% 50%, #12143a 0%, #05051a 55%, #020208 100%);
+}
+
+.starfield {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+/* A blue tunnel glow that builds with your streak. */
+.warp-glow {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    circle at 50% 50%,
+    transparent 0 14%,
+    rgba(120, 140, 255, calc(var(--streak, 0) * 0.04)) 32%,
+    transparent 64%
+  );
+}
+
+.warp-glow::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at 50% 50%, rgba(220, 230, 255, 0.55), transparent 40%);
+  opacity: 0;
+}
+
+[data-theme="hyperspace"][data-react="right"] .warp-glow::after,
+[data-theme="hyperspace"][data-react="streak"] .warp-glow::after,
+[data-theme="hyperspace"][data-react="win"] .warp-glow::after {
+  animation: warp-flash 1s ease-out;
+}
+
+@keyframes warp-flash {
+  0% { opacity: 0; transform: scale(0.3); }
+  20% { opacity: 1; }
+  100% { opacity: 0; transform: scale(2.2); }
+}
+
+.stall {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse at center, transparent 30%, rgba(255, 40, 80, 0.35) 100%);
+  opacity: 0;
+}
+
+[data-theme="hyperspace"][data-react="wrong"] .stall {
+  animation: stall 1.4s ease-out;
+}
+
+@keyframes stall {
+  15% { opacity: 1; }
+  100% { opacity: 0; }
+}
+
+/* Jumping to lightspeed pulls the page in for a beat. */
+html[data-theme="hyperspace"][data-react="win"] .app {
+  animation: lightspeed 0.9s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+@keyframes lightspeed {
+  30% { transform: scale(0.97); filter: brightness(1.3); }
+}
+
+[data-theme="hyperspace"] :is(.mode, .option, .about-section, .welcome-card, .tour-bubble, .side-menu) {
+  background: color-mix(in srgb, var(--surface) 72%, transparent);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+
+[data-theme="hyperspace"] .mode:not(:disabled):hover {
+  box-shadow: 0 0 0 1px var(--accent), 0 0 30px -6px rgba(138, 180, 255, 0.6);
+}
+
+/* --- Velvet: slow silk light, gold dust, a gold sheen on right answers. --- */
+[data-theme="velvet"] .backdrop {
+  background:
+    radial-gradient(ellipse 80% 60% at 30% 20%, #4a1426 0%, transparent 70%),
+    radial-gradient(ellipse 70% 70% at 80% 90%, #3a0d1e 0%, transparent 70%),
+    #1c0610;
+}
+
+[data-theme="velvet"] .overlay {
+  display: block;
+  background: radial-gradient(ellipse at center, transparent 58%, rgba(12, 0, 5, 0.5) 100%);
+}
+
+.silk {
+  position: absolute;
+  left: -20vmax;
+  width: 140vmax;
+  height: 38vmax;
+  border-radius: 50%;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(255, 214, 170, 0.07) 40%,
+    rgba(255, 230, 200, 0.14) 50%,
+    rgba(255, 214, 170, 0.07) 60%,
+    transparent
+  );
+  filter: blur(30px);
+  mix-blend-mode: screen;
+}
+
+.s1 {
+  top: 0;
+  animation: silk-drift 38s ease-in-out infinite alternate;
+}
+
+.s2 {
+  top: 38vh;
+  opacity: 0.8;
+  animation: silk-drift 52s ease-in-out -12s infinite alternate-reverse;
+}
+
+.s3 {
+  top: 68vh;
+  opacity: 0.6;
+  animation: silk-drift 45s ease-in-out -30s infinite alternate;
+}
+
+@keyframes silk-drift {
+  from { transform: translateX(-12vw) rotate(-18deg); }
+  to { transform: translateX(12vw) rotate(-10deg); }
+}
+
+.dust-layer {
+  position: absolute;
+  inset: 0;
+  opacity: calc(0.45 + var(--streak, 0) * 0.07);
+  transition: opacity 1.2s ease;
+}
+
+.dust {
+  top: 105vh;
+  animation: rise var(--d) linear var(--delay) infinite;
+}
+
+.dust > span {
+  width: var(--s);
+  height: var(--s);
+  border-radius: 50%;
+  background: #f3d58a;
+  box-shadow: 0 0 6px 1px rgba(243, 213, 138, 0.7);
+  animation:
+    wobble calc(var(--d) / 4) ease-in-out var(--delay) infinite alternate,
+    twinkle 3s ease-in-out var(--delay) infinite;
+}
+
+.velvet-shine {
+  position: absolute;
+  top: -20%;
+  bottom: -20%;
+  left: -45vw;
+  width: 35vw;
+  background: linear-gradient(
+    100deg,
+    transparent,
+    rgba(255, 226, 160, 0.2) 45%,
+    rgba(255, 240, 210, 0.34) 50%,
+    rgba(255, 226, 160, 0.2) 55%,
+    transparent
+  );
+  filter: blur(8px);
+  transform: skewX(-18deg);
+  opacity: 0;
+}
+
+[data-theme="velvet"][data-react="right"] .velvet-shine,
+[data-theme="velvet"][data-react="streak"] .velvet-shine,
+[data-theme="velvet"][data-react="win"] .velvet-shine {
+  animation: velvet-sheen 1.4s ease-in-out;
+}
+
+@keyframes velvet-sheen {
+  0% { opacity: 1; left: -45vw; }
+  100% { opacity: 1; left: 115vw; }
+}
+
+.velvet-dim {
+  position: absolute;
+  inset: 0;
+  background: rgba(10, 0, 4, 0.55);
+  opacity: 0;
+}
+
+[data-theme="velvet"][data-react="wrong"] .velvet-dim {
+  animation: stall 1.5s ease-out;
+}
+
+[data-theme="velvet"] :is(.logo, .mode-name, .segment-name, .over-title, .welcome-title, .about-title, .about-section h3, .tour-title, .side-label, .theme-name, .welcome-mode-name) {
+  font-style: italic;
+  font-weight: 600;
+}
+
+[data-theme="velvet"] .logo span {
+  background: linear-gradient(90deg, #f3d58a, #c99a3e 40%, #fff1c9 50%, #c99a3e 60%, #f3d58a);
+  background-size: 250% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  text-shadow: none;
+  animation: gold-sheen 7s linear infinite;
+}
+
+@keyframes gold-sheen {
+  to { background-position: -250% 0; }
+}
+
+[data-theme="velvet"] .btn-primary {
+  background: linear-gradient(135deg, #f1d58c, #c99a3e 55%, #e8c777);
+  color: #2a0a14;
+  letter-spacing: 0.03em;
+}
+
+[data-theme="velvet"] .mode {
+  border-width: 1px;
+  transition: border-color 0.3s ease, transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+[data-theme="velvet"] .mode:not(:disabled):hover {
+  border-color: var(--accent);
+  transform: translateY(-2px);
+  box-shadow: 0 0 0 1px rgba(217, 178, 95, 0.3), 0 18px 40px -18px rgba(217, 178, 95, 0.35);
+}
+
+@media (max-width: 600px) {
+  .neon-sign {
+    opacity: 0.22;
+    right: 1vw;
+  }
+}
+
+/* fx off: no reactions, no logo glitch, no sheen. (The scenery freezes via .scene rules above.) */
+html[data-fx="off"] .arcade-layer {
+  display: none;
+}
+
+html[data-fx="off"][data-theme="cyberpunk"] .logo,
+html[data-fx="off"][data-theme="velvet"] .logo span,
+html[data-fx="off"] .arcade-floor {
+  animation: none;
+}

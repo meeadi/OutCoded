@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import AuthForm from './components/AuthForm'
+import HelpMenu from './components/HelpMenu'
 import Home from './components/Home'
 import Landing from './components/Landing'
 import NewPasswordForm from './components/NewPasswordForm'
@@ -111,6 +112,12 @@ export default function App() {
             )}
           </div>
           <div className="header-right">
+            {navState && (
+              <HelpMenu
+                inMatch={navState.inMatch}
+                onNavigate={(target) => navigateRef.current?.(target)}
+              />
+            )}
             <button
               className="fx-toggle"
               onClick={() => setEffects(!effects)}

@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 
 // 'save' (a guest turning into a full account) comes from the footer, not this menu.
 export type NavTarget =
-  'menu' | 'practice' | 'ranked' | 'codeoff' | 'leaderboard' | 'profile' | 'save'
+  'menu' | 'practice' | 'ranked' | 'codeoff' | 'leaderboard' | 'profile' | 'about' | 'save' | 'tour'
 
 export type NavState = {
   current: NavTarget | null // the screen you're on, highlighted in the menu
@@ -18,6 +18,7 @@ const ITEMS: { id: NavTarget; label: string; hint: string }[] = [
   { id: 'codeoff', label: 'code-off', hint: 'a friend, or a whole room' },
   { id: 'leaderboard', label: 'leaderboard', hint: "who's cracked" },
   { id: 'profile', label: 'my profile', hint: 'your rating history' },
+  { id: 'about', label: 'how it works', hint: 'rules, points, ratings' },
 ]
 
 type Props = {

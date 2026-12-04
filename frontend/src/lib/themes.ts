@@ -61,6 +61,37 @@ export const THEMES = [
     vibe: 'bubbles, light beams, total calm.',
     swatch: { bg: 'linear-gradient(180deg, #06324a, #031827)', text: '#dff6ff', accent: '#3ee6d8' },
   },
+  // These five react to the game: right answers, misses and streaks (see effects.ts).
+  {
+    id: 'inferno',
+    name: 'inferno',
+    vibe: 'embers rise. every streak stokes the fire.',
+    swatch: { bg: 'linear-gradient(180deg, #1a0605, #4a1206)', text: '#ffe2c8', accent: '#ff6a1a' },
+  },
+  {
+    id: 'arcade',
+    name: 'arcade',
+    vibe: 'insert coin. combos, misses, pixels.',
+    swatch: { bg: '#0b0b2e', text: '#f4f4ff', accent: '#ffd23f' },
+  },
+  {
+    id: 'cyberpunk',
+    name: 'cyberpunk',
+    vibe: 'neon signs, glitches, chrome.',
+    swatch: { bg: '#07070c', text: '#e9fbff', accent: '#fcee0a' },
+  },
+  {
+    id: 'hyperspace',
+    name: 'hyperspace',
+    vibe: 'get it right and jump to lightspeed.',
+    swatch: { bg: 'radial-gradient(circle, #1b1e4a, #04040f)', text: '#e8ecff', accent: '#8ab4ff' },
+  },
+  {
+    id: 'velvet',
+    name: 'velvet',
+    vibe: 'deep wine, gold, slow silk light.',
+    swatch: { bg: 'linear-gradient(135deg, #3a0d1e, #1c0610)', text: '#f6e7d4', accent: '#d9b25f' },
+  },
 ] as const
 
 export type ThemeId = (typeof THEMES)[number]['id']
