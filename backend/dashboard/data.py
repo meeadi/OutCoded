@@ -4,6 +4,7 @@ This connects with DATABASE_URL from backend/.env, which can see everything,
 so only ever run the dashboard on your own machine.
 """
 import json
+
 import pandas as pd
 import psycopg
 
