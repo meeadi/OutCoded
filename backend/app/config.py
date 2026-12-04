@@ -19,6 +19,10 @@ class Settings(BaseSettings):
     # Only needed by scripts/get_token.py, never by the API itself.
     supabase_publishable_key: str | None = None
 
+    # Claude API key for the question generator (and later, explanations).
+    # Lives in backend/.env locally; never commit it.
+    anthropic_api_key: str | None = None
+
     # Comma-separated list of frontend origins allowed to call the API.
     cors_origins: str = "http://localhost:5173"
 

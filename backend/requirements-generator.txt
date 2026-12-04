@@ -1,0 +1,5 @@
+# Extras for the AI question generator (scripts/generate_questions.py).
+# Runs on your machine only: not needed by the API or its Docker image.
+-r requirements.txt
+anthropic==2.17.0
+fastembed==0.9.1

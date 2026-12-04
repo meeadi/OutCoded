@@ -3,7 +3,7 @@
 This connects with DATABASE_URL from backend/.env, which can see everything,
 so only ever run the dashboard on your own machine.
 """
-
+import json
 import pandas as pd
 import psycopg
 
@@ -52,6 +52,19 @@ PLAYER_ANSWERS = """
     limit 100
 """
 
+DRAFTS = """
+    select id, slug, category, format, language, difficulty, prompt, code, options,
+           correct_index, explanation, time_limit_s, ai_rating_guess, ai_meta, created_at
+    from public.questions
+    where status = 'draft'
+    order by created_at desc, slug
+"""
+
+QUESTION_BY_SLUG = """
+    select slug, status, prompt, code, options, correct_index, round(rating) as rating
+    from public.questions
+    where slug = %s
+"""
 
 def _connect() -> psycopg.Connection:
     return psycopg.connect(get_settings().database_url, autocommit=True)
@@ -97,3 +110,48 @@ def player_answers(user_id) -> pd.DataFrame:
 def set_flag_status(flag_id: int, status: str) -> None:
     with _connect() as conn:
         conn.execute("update public.cheat_flags set status = %s where id = %s", (status, flag_id))
+
+# ------------------------------------------------------------------ review queue (step 14)
+def drafts() -> pd.DataFrame:
+    """AI-made questions waiting for review. Not cached: the queue changes as you work."""
+    return query(DRAFTS)
+
+
+def question_by_slug(slug: str) -> dict | None:
+    df = query(QUESTION_BY_SLUG, (slug,))
+    return None if df.empty else df.iloc[0].to_dict()
+
+
+def save_draft(question_id, fields: dict, approve: bool) -> None:
+    """Save your edits to a draft; approving also puts it live (status 'active')."""
+    with _connect() as conn:
+        conn.execute(
+            """
+            update public.questions
+            set prompt = %s, code = %s, options = %s::jsonb, correct_index = %s,
+                explanation = %s, difficulty = %s, rating = %s, time_limit_s = %s,
+                status = %s, updated_at = now()
+            where id = %s and status = 'draft'
+            """,
+            (
+                fields["prompt"], fields["code"], json.dumps(fields["options"]), fields["correct_index"],
+                fields["explanation"], fields["difficulty"], fields["rating"], fields["time_limit_s"],
+                "active" if approve else "draft", question_id,
+            ),
+        )
+
+
+def reject_draft(question_id) -> None:
+    """Drafts were never played, so a rejected one can simply go."""
+    with _connect() as conn:
+        conn.execute("delete from public.questions where id = %s and status = 'draft'", (question_id,))
+
+
+def approve_drafts(question_ids: list) -> None:
+    """Put several drafts live at once, as they are."""
+    with _connect() as conn:
+        conn.execute(
+            "update public.questions set status = 'active', updated_at = now()"
+            " where id = any(%s) and status = 'draft'",
+            (list(question_ids),),
+        )

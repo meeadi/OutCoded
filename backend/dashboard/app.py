@@ -15,7 +15,7 @@ import pandas as pd
 import streamlit as st
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from dashboard import data, metrics  # noqa: E402
+from dashboard import data, metrics, review  # noqa: E402
 
 TIMEZONE = "Asia/Kolkata"
 BLUE, ORANGE = "#2a78d6", "#eb6834"  # solo, match: the same colors everywhere
@@ -52,7 +52,10 @@ finished = matches[matches["status"] == "finished"]
 if since is not None:
     finished = finished[finished["finished_at"] >= since]
 
-overview, retention, question_tab, cheat_tab = st.tabs(["Overview", "Retention", "Questions", "Cheat flags"])
+queue = data.drafts()  # not cached: it changes as you review
+overview, retention, question_tab, review_tab, cheat_tab = st.tabs(
+    ["Overview", "Retention", "Questions", f"Review ({len(queue)})", "Cheat flags"]
+)
 
 # ------------------------------------------------------------------ overview
 with overview:
@@ -346,3 +349,108 @@ with cheat_tab:
                     "question_rating": "Q rating",
                 },
             )
+
+
+# ------------------------------------------------------------------ review queue (step 14)
+with review_tab:
+    st.caption(
+        "AI-made questions wait here as drafts: players never see them until you approve. "
+        "Make more with `python scripts/generate_questions.py <topic>`."
+    )
+    if queue.empty:
+        st.success("Nothing to review.")
+    else:
+        topics = sorted(queue["category"].unique())
+        topic = st.segmented_control("Topic", topics, key="review_topic")
+        waiting = queue if topic is None else queue[queue["category"] == topic]
+
+        ready = review.ready_to_approve(waiting.to_dict("records"))
+        bulk_left, bulk_right = st.columns([3, 1])
+        bulk_left.markdown(
+            f"**{len(waiting)}** waiting · **{len(ready)}** verified by the sandbox with nothing similar"
+        )
+        if ready and bulk_right.button(f"Approve those {len(ready)}", help="Puts them live exactly as they are"):
+            data.approve_drafts(ready)
+            st.cache_data.clear()
+            st.rerun()
+
+        labels = {
+            row.id: f"{review.verdict(row.ai_meta)[1]} {row.slug} · {row.difficulty}"
+            for row in waiting.itertuples()
+        }
+        picked = st.selectbox("Draft", list(labels), format_func=labels.get, key="review_pick")
+        draft = waiting[waiting["id"] == picked].iloc[0].to_dict()
+        meta = draft["ai_meta"] or {}
+        status, icon, sentence = review.verdict(meta)
+        checked = meta.get("verification") or {}
+
+        left, right = st.columns([3, 2])
+        with right:
+            st.markdown("**What the generator found**")
+            show = st.success if status == "verified" else st.info if status == "unverified" else st.error
+            show(f"{icon} {sentence}")
+            if checked.get("output") is not None:
+                st.markdown("The sandbox printed:")
+                st.code(checked["output"], language=None)
+            if meta.get("setup"):
+                with st.expander("Hidden SQL setup (builds the table the question describes)"):
+                    st.code(meta["setup"], language="sql")
+            if pd.notna(draft["ai_rating_guess"]):
+                st.metric(
+                    "AI difficulty guess",
+                    f"{draft['ai_rating_guess']:.0f}",
+                    help="1500: average players get it right half the time. Real answers calibrate the real rating.",
+                )
+                if meta.get("rating_reason"):
+                    st.caption(meta["rating_reason"])
+            similar, closest = meta.get("similar"), meta.get("closest")
+            if similar:
+                st.warning(f"Looks a lot like **{similar['slug']}** (similarity {similar['score']:.2f}).")
+                other = data.question_by_slug(similar["slug"])
+                if other:
+                    st.caption(other["prompt"])
+                    if other["code"]:
+                        st.code(other["code"], language=draft["language"] or None)
+            elif closest:
+                st.caption(f"Closest existing question: {closest['slug']} ({closest['score']:.2f}).")
+            st.caption(f"Made by {meta.get('model', 'the generator')} · {draft['created_at'].tz_convert('Europe/Berlin'):%d %b %Y, %H:%M}")
+
+        with left, st.form(f"draft-{draft['id']}"):
+            prompt = st.text_area("Question", draft["prompt"], height=80)
+            code = st.text_area(f"Code ({draft['language'] or 'none'})", draft["code"] or "", height=180)
+            options = list(draft["options"]) + [""] * (4 - len(draft["options"]))
+            columns = st.columns(2)
+            new_options = [
+                columns[i % 2].text_input(f"Option {'ABCD'[i]}", options[i], key=f"opt-{draft['id']}-{i}")
+                for i in range(4)
+            ]
+            correct = st.radio(
+                "Right answer", ["A", "B", "C", "D"], index=int(draft["correct_index"]), horizontal=True
+            )
+            explanation = st.text_area("Explanation", draft["explanation"], height=80)
+            c1, c2 = st.columns(2)
+            levels = ["easy", "medium", "hard"]
+            difficulty = c1.selectbox("Difficulty", levels, index=levels.index(draft["difficulty"]))
+            time_limit = c2.number_input("Time limit (s)", 5, 300, int(draft["time_limit_s"]))
+            st.caption("Edits aren't re-run in the sandbox: if you change the code or answers, double-check them.")
+            b1, b2, b3 = st.columns(3)
+            approve = b1.form_submit_button("Approve", type="primary", use_container_width=True)
+            save = b2.form_submit_button("Save edits", use_container_width=True)
+            reject = b3.form_submit_button("Reject", use_container_width=True)
+
+        if reject:
+            data.reject_draft(draft["id"])
+            st.cache_data.clear()
+            st.rerun()
+        if approve or save:
+            form = {
+                "prompt": prompt, "code": code, "options": new_options, "correct": correct,
+                "explanation": explanation, "difficulty": difficulty, "time_limit_s": time_limit,
+            }
+            fields, problems = review.edited_question(draft, form)
+            if problems:
+                left.error("Can't save that yet:\n\n" + "\n".join(f"- {p}" for p in problems))
+            else:
+                data.save_draft(draft["id"], fields, approve=approve)
+                st.cache_data.clear()
+                st.rerun()
