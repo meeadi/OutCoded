@@ -92,7 +92,58 @@ export const THEMES = [
     vibe: 'deep wine, gold, slow silk light.',
     swatch: { bg: 'linear-gradient(135deg, #3a0d1e, #1c0610)', text: '#f6e7d4', accent: '#d9b25f' },
   },
+  {
+    id: 'storm',
+    name: 'thunderstorm',
+    vibe: 'misses crack lightning. a streak clears the sky.',
+    swatch: { bg: 'linear-gradient(180deg, #2a3442, #0e1218)', text: '#dfe6ee', accent: '#7fc8ff' },
+  },
+  {
+    id: 'abyss',
+    name: 'abyss',
+    vibe: 'glowing jellyfish wake up as you get it right.',
+    swatch: { bg: 'radial-gradient(circle, #06233a, #01040a)', text: '#d6f7ff', accent: '#4ef0ff' },
+  },
+  {
+    id: 'chalkboard',
+    name: 'chalkboard',
+    vibe: 'ticks, crosses and chalk dust.',
+    swatch: { bg: '#24382c', text: '#eef1ea', accent: '#f7e48c' },
+  },
+  {
+    id: 'blueprint',
+    name: 'blueprint',
+    vibe: 'right answers get drafted. streaks build machines.',
+    swatch: { bg: '#0d3b6e', text: '#e8f1ff', accent: '#ffffff' },
+  },
+  {
+    id: 'comic',
+    name: 'comic',
+    vibe: 'POW! ZAP! KA-BOOM! (and the odd "oof.")',
+    swatch: { bg: '#fff4d6', text: '#161616', accent: '#2563eb' },
+  },
+  {
+    id: 'zen',
+    name: 'zen garden',
+    vibe: 'raked sand. every right answer, a ripple.',
+    swatch: { bg: '#ece3d0', text: '#3b342b', accent: '#5f7f45' },
+  },
+  {
+    id: 'origami',
+    name: 'origami',
+    vibe: 'paper cranes take flight when you nail it.',
+    swatch: { bg: '#f6f0e7', text: '#3d3a45', accent: '#e07a5f' },
+  },
+  {
+    id: 'sunrise',
+    name: 'sunrise',
+    vibe: 'keep a streak going and the sun comes up.',
+    swatch: { bg: 'linear-gradient(180deg, #d9c8f0, #ffd9b8)', text: '#3a2f4a', accent: '#ff7a59' },
+  },
 ] as const
+
+// The picker splits the list here: calm themes above, the ones that react to the game below.
+export const FIRST_REACTIVE = 'inferno'
 
 export type ThemeId = (typeof THEMES)[number]['id']
 

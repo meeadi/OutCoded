@@ -1,6 +1,6 @@
-import { useCallback, useEffect, useRef } from 'react'
+import { Fragment, useCallback, useEffect, useRef } from 'react'
 import { canHover, useHoverOpen } from '../hooks/useHoverOpen'
-import { paintTheme, THEMES, type ThemeId } from '../lib/themes'
+import { FIRST_REACTIVE, paintTheme, THEMES, type ThemeId } from '../lib/themes'
 
 type Props = {
   theme: ThemeId
@@ -84,27 +84,33 @@ export default function ThemePicker({ theme, onChange }: Props) {
       </button>
 
       <div className={`theme-menu ${open ? 'open' : ''}`} role="menu" onMouseLeave={restore}>
-        {THEMES.map((t) => (
-          <button
-            key={t.id}
-            role="menuitemradio"
-            aria-checked={t.id === theme}
-            tabIndex={open ? 0 : -1}
-            className={`theme-option ${t.id === theme ? 'active' : ''}`}
-            onMouseEnter={() => paintTheme(t.id)}
-            onFocus={() => paintTheme(t.id)}
-            onClick={() => {
-              onChange(t.id)
-              setOpen(false)
-            }}
-          >
-            <span className="theme-swatch" style={{ background: t.swatch.bg }} aria-hidden="true">
-              <span style={{ color: t.swatch.text }}>Aa</span>
-              <span className="theme-swatch-dot" style={{ background: t.swatch.accent }} />
-            </span>
-            <span className="theme-name">{t.name}</span>
-            <span className="theme-vibe">{t.vibe}</span>
-          </button>
+        {THEMES.map((t, i) => (
+          <Fragment key={t.id}>
+            {(i === 0 || t.id === FIRST_REACTIVE) && (
+              <p className="theme-group" role="presentation">
+                {i === 0 ? 'calm' : 'reactive · they play along'}
+              </p>
+            )}
+            <button
+              role="menuitemradio"
+              aria-checked={t.id === theme}
+              tabIndex={open ? 0 : -1}
+              className={`theme-option ${t.id === theme ? 'active' : ''}`}
+              onMouseEnter={() => paintTheme(t.id)}
+              onFocus={() => paintTheme(t.id)}
+              onClick={() => {
+                onChange(t.id)
+                setOpen(false)
+              }}
+            >
+              <span className="theme-swatch" style={{ background: t.swatch.bg }} aria-hidden="true">
+                <span style={{ color: t.swatch.text }}>Aa</span>
+                <span className="theme-swatch-dot" style={{ background: t.swatch.accent }} />
+              </span>
+              <span className="theme-name">{t.name}</span>
+              <span className="theme-vibe">{t.vibe}</span>
+            </button>
+          </Fragment>
         ))}
       </div>
     </div>

@@ -13,7 +13,11 @@
 
 /* Light themes: darker team colors, so the names stay readable. */
 [data-theme="paper"],
-[data-theme="sakura"] {
+[data-theme="sakura"],
+[data-theme="comic"],
+[data-theme="zen"],
+[data-theme="origami"],
+[data-theme="sunrise"] {
   --team-0: #c2700a;
   --team-1: #0284c7;
 }
@@ -5162,4 +5166,1017 @@ html[data-fx="off"][data-theme="cyberpunk"] .logo,
 html[data-fx="off"][data-theme="velvet"] .logo span,
 html[data-fx="off"] .arcade-floor {
   animation: none;
+}
+
+
+/* ---------- Eight more reactive themes ---------- */
+
+[data-theme="storm"] {
+  --bg: #0e1218;
+  --surface: #171d26;
+  --text: #dfe6ee;
+  --sub: #7d8a99;
+  --accent: #7fc8ff;
+  --correct: #7ee0a1;
+  --wrong: #ff6b6b;
+  --edge: rgba(127, 200, 255, 0.14);
+  --glow: 0 0 10px rgba(127, 200, 255, 0.5);
+}
+
+[data-theme="abyss"] {
+  --bg: #01040a;
+  --surface: #07111c;
+  --text: #d6f7ff;
+  --sub: #5f8aa0;
+  --accent: #4ef0ff;
+  --correct: #7dffb2;
+  --wrong: #ff5c8a;
+  --radius: 14px;
+  --edge: rgba(78, 240, 255, 0.16);
+  --glow: 0 0 10px rgba(78, 240, 255, 0.7), 0 0 26px rgba(78, 240, 255, 0.35);
+}
+
+[data-theme="chalkboard"] {
+  --bg: #24382c;
+  --surface: #2b4234;
+  --text: #eef1ea;
+  --sub: #a9b8ab;
+  --accent: #f7e48c;
+  --correct: #b7f0a6;
+  --wrong: #ff9b9b;
+  --radius: 4px;
+  --edge: rgba(238, 241, 234, 0.22);
+  --display: "Caveat", cursive;
+  --display-adjust: 0.52;
+}
+
+[data-theme="blueprint"] {
+  --bg: #0d3b6e;
+  --surface: #114680;
+  --text: #e8f1ff;
+  --sub: #9cc0ea;
+  --accent: #ffffff;
+  --correct: #9dffcf;
+  --wrong: #ff8a7a;
+  --radius: 0px;
+  --edge: rgba(232, 241, 255, 0.45);
+  --display: "Architects Daughter", cursive;
+  --display-adjust: 0.55;
+}
+
+[data-theme="comic"] {
+  --bg: #fff4d6;
+  --surface: #ffffff;
+  --text: #161616;
+  --sub: #5b5b6b;
+  --accent: #2563eb;
+  --correct: #16a34a;
+  --wrong: #e11d48;
+  --radius: 4px;
+  --edge: #161616;
+  --lift: 5px 5px 0 #161616;
+  --display: "Bangers", cursive;
+  --display-adjust: none;
+}
+
+[data-theme="zen"] {
+  --bg: #ece3d0;
+  --surface: #f7f1e4;
+  --text: #3b342b;
+  --sub: #8a7f6e;
+  --accent: #5f7f45;
+  --correct: #4f8a4a;
+  --wrong: #b5523b;
+  --radius: 14px;
+  --edge: rgba(95, 127, 69, 0.18);
+  --lift: 0 10px 30px -18px rgba(80, 60, 30, 0.45);
+  --display: "Cormorant Garamond", serif;
+  --display-adjust: 0.6;
+}
+
+[data-theme="origami"] {
+  --bg: #f6f0e7;
+  --surface: #fffdf9;
+  --text: #3d3a45;
+  --sub: #8b8696;
+  --accent: #e07a5f;
+  --correct: #3d9970;
+  --wrong: #d64545;
+  --radius: 6px;
+  --edge: rgba(61, 58, 69, 0.1);
+  --lift: 0 6px 18px -10px rgba(61, 58, 69, 0.35);
+  --display: "Quicksand", sans-serif;
+  --display-adjust: 0.55;
+}
+
+[data-theme="sunrise"] {
+  --bg: #f6e4ec;
+  --surface: #fffaf7;
+  --text: #3a2f4a;
+  --sub: #8e7f99;
+  --accent: #ff7a59;
+  --correct: #2f9e6b;
+  --wrong: #d94a64;
+  --radius: 16px;
+  --edge: rgba(255, 122, 89, 0.18);
+  --lift: 0 10px 30px -16px rgba(120, 70, 110, 0.4);
+  --display: "Quicksand", sans-serif;
+  --display-adjust: 0.55;
+}
+
+:is([data-theme="chalkboard"], [data-theme="blueprint"], [data-theme="comic"], [data-theme="zen"], [data-theme="origami"], [data-theme="sunrise"])
+  :is(.logo, .typed-logo, .mode-name, .segment-name, .auth-title, .over-title, .countdown, .verdict,
+    .room-you, .tour-title, .welcome-title, .about-title, .about-section h3, .welcome-mode-name,
+    .side-label, .theme-name, .btn-primary, .podium-name) {
+  font-family: var(--display);
+  font-size-adjust: var(--display-adjust);
+}
+
+[data-theme="storm"] .scene-storm,
+[data-theme="abyss"] .scene-abyss,
+[data-theme="chalkboard"] .scene-chalkboard,
+[data-theme="blueprint"] .scene-blueprint,
+[data-theme="comic"] .scene-comic,
+[data-theme="zen"] .scene-zen,
+[data-theme="origami"] .scene-origami,
+[data-theme="sunrise"] .scene-sunrise {
+  display: block;
+}
+
+/* The picker: calm themes, then the reactive ones. Two columns where there's room. */
+.theme-group {
+  grid-column: 1 / -1;
+  padding: 8px 10px 2px;
+  font-size: 0.7rem;
+  letter-spacing: 0.08em;
+  color: var(--sub);
+}
+
+@media (min-width: 900px) {
+  .theme-menu {
+    width: 640px;
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+/* --- Thunderstorm: misses crack lightning; a streak blows the clouds away. --- */
+[data-theme="storm"] .backdrop {
+  background: linear-gradient(180deg, #2a3442 0%, #161c25 45%, #0e1218 100%);
+}
+
+.storm-clouds {
+  position: absolute;
+  inset: 0;
+  opacity: calc(1 - var(--streak, 0) * 0.1);
+  transition: opacity 1.5s ease;
+}
+
+.stormcloud {
+  left: -50vw;
+  top: calc(var(--y) * 0.35);
+  animation: drift var(--d) linear var(--delay) infinite;
+}
+
+.stormcloud > span {
+  width: var(--s);
+  height: calc(var(--s) * 0.4);
+  border-radius: 50%;
+  background: rgba(70, 82, 100, 0.55);
+  filter: blur(22px);
+}
+
+.storm-rain {
+  position: absolute;
+  inset: 0;
+  opacity: calc(1 - var(--streak, 0) * 0.11);
+  transition: opacity 1.5s ease;
+}
+
+/* Sunbeams that break through once you're on a streak. */
+.storm-sun {
+  position: absolute;
+  top: -30vmin;
+  right: -10vmin;
+  width: 90vmin;
+  height: 90vmin;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle, rgba(255, 236, 170, 0.55) 0%, rgba(255, 210, 120, 0.15) 35%, transparent 65%),
+    repeating-conic-gradient(from 0deg, rgba(255, 230, 160, 0.12) 0deg 6deg, transparent 6deg 18deg);
+  mask-image: radial-gradient(circle, black 20%, transparent 70%);
+  opacity: clamp(0, calc((var(--streak, 0) - 1) / 6), 1);
+  transition: opacity 1.5s ease;
+  animation: spin 90s linear infinite;
+}
+
+@keyframes spin {
+  to { rotate: 360deg; }
+}
+
+.storm-flash {
+  position: absolute;
+  inset: 0;
+  background: rgba(210, 230, 255, 0.9);
+  opacity: 0;
+  animation: distant-flash 13s linear infinite;
+}
+
+/* Far-off lightning, now and then. */
+@keyframes distant-flash {
+  0%, 92%, 94%, 96%, 100% { opacity: 0; }
+  93% { opacity: 0.08; }
+  95% { opacity: 0.14; }
+}
+
+.bolt {
+  position: absolute;
+  left: 52%;
+  top: 0;
+  width: 16vmin;
+  height: 70vh;
+  opacity: 0;
+  filter: drop-shadow(0 0 8px #cfe8ff) drop-shadow(0 0 24px #7fc8ff);
+}
+
+.bolt polyline {
+  fill: none;
+  stroke: #f2f8ff;
+  stroke-width: 3;
+  stroke-linejoin: bevel;
+  vector-effect: non-scaling-stroke;
+}
+
+[data-theme="storm"][data-react="wrong"] .bolt {
+  animation: bolt 0.7s steps(1);
+}
+
+@keyframes bolt {
+  0%, 20%, 45% { opacity: 1; }
+  10%, 35%, 100% { opacity: 0; }
+}
+
+[data-theme="storm"][data-react="wrong"] .storm-flash {
+  animation: strike 0.7s ease-out;
+}
+
+@keyframes strike {
+  0%, 25% { opacity: 0.75; }
+  12% { opacity: 0.1; }
+  100% { opacity: 0; }
+}
+
+[data-theme="storm"][data-react="right"] .storm-sun,
+[data-theme="storm"][data-react="streak"] .storm-sun,
+[data-theme="storm"][data-react="win"] .storm-sun {
+  filter: brightness(1.5);
+}
+
+/* --- Abyss: bioluminescent jellyfish; right answers send out a pulse of light. --- */
+[data-theme="abyss"] .backdrop {
+  background: radial-gradient(ellipse at 50% 0%, #06233a 0%, #020b14 45%, #01040a 100%);
+}
+
+.plankton {
+  top: 105vh;
+  animation: rise var(--d) linear var(--delay) infinite;
+}
+
+.plankton > span {
+  width: var(--s);
+  height: var(--s);
+  border-radius: 50%;
+  background: #8ff7ff;
+  box-shadow: 0 0 6px 1px rgba(78, 240, 255, 0.8);
+  animation:
+    wobble calc(var(--d) / 4) ease-in-out var(--delay) infinite alternate,
+    twinkle 2.5s ease-in-out var(--delay) infinite;
+}
+
+.jelly {
+  position: absolute;
+  left: var(--x);
+  top: var(--y);
+  width: calc(64px * var(--size));
+  opacity: calc(0.35 + var(--streak, 0) * 0.08);
+  transition: opacity 1.2s ease;
+  animation: jelly-swim var(--d) ease-in-out infinite alternate;
+}
+
+.jelly.deep {
+  opacity: clamp(0, calc((var(--streak, 0) - 2) / 4), 1);
+}
+
+@keyframes jelly-swim {
+  from { transform: translate(0, 20px); }
+  to { transform: translate(14px, -50px); }
+}
+
+.bell {
+  display: block;
+  height: calc(44px * var(--size));
+  border-radius: 50% 50% 40% 40% / 75% 75% 25% 25%;
+  background: radial-gradient(ellipse at 50% 30%, hsl(var(--hue) 100% 85% / 0.9), hsl(var(--hue) 100% 60% / 0.35) 60%, transparent 75%);
+  box-shadow: 0 0 24px hsl(var(--hue) 100% 60% / 0.55);
+  animation: bell-pulse 2.4s ease-in-out infinite;
+}
+
+@keyframes bell-pulse {
+  50% { transform: scale(1.08, 0.86); }
+}
+
+.tentacles {
+  display: block;
+  height: calc(80px * var(--size));
+  margin: -6px 18% 0;
+  background: repeating-linear-gradient(90deg, hsl(var(--hue) 100% 75% / 0.5) 0 1px, transparent 1px 7px);
+  mask-image: linear-gradient(to bottom, black, transparent);
+  transform-origin: top;
+  animation: tentacle-wave 3s ease-in-out infinite alternate;
+}
+
+@keyframes tentacle-wave {
+  from { transform: skewX(-8deg); }
+  to { transform: skewX(8deg); }
+}
+
+.abyss-pulse {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 20vmin;
+  height: 20vmin;
+  margin: -10vmin;
+  border-radius: 50%;
+  border: 2px solid rgba(78, 240, 255, 0.8);
+  box-shadow: 0 0 30px rgba(78, 240, 255, 0.6), inset 0 0 30px rgba(78, 240, 255, 0.4);
+  opacity: 0;
+}
+
+[data-theme="abyss"][data-react="right"] .abyss-pulse,
+[data-theme="abyss"][data-react="streak"] .abyss-pulse,
+[data-theme="abyss"][data-react="win"] .abyss-pulse {
+  animation: abyss-pulse 1.4s ease-out;
+}
+
+@keyframes abyss-pulse {
+  0% { opacity: 1; transform: scale(0.2); }
+  100% { opacity: 0; transform: scale(7); }
+}
+
+.abyss-dark {
+  position: absolute;
+  inset: 0;
+  background: #000;
+  opacity: 0;
+}
+
+[data-theme="abyss"][data-react="wrong"] .abyss-dark {
+  animation: lights-out 1.5s ease-out;
+}
+
+@keyframes lights-out {
+  15% { opacity: 0.75; }
+  100% { opacity: 0; }
+}
+
+/* --- Chalkboard: the teacher marks every answer on the board. --- */
+[data-theme="chalkboard"] .backdrop {
+  background:
+    radial-gradient(ellipse at 30% 30%, rgba(255, 255, 255, 0.05), transparent 60%),
+    radial-gradient(ellipse at 75% 70%, rgba(255, 255, 255, 0.04), transparent 55%),
+    #24382c;
+  box-shadow: inset 0 0 0 10px #6b4a2f, inset 0 0 0 14px #4f3521, inset 0 0 80px rgba(0, 0, 0, 0.5);
+}
+
+.chalk-smudge {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 30% 8% at 30% 40%, rgba(255, 255, 255, 0.05), transparent),
+    radial-gradient(ellipse 25% 6% at 70% 60%, rgba(255, 255, 255, 0.045), transparent),
+    radial-gradient(ellipse 35% 7% at 50% 85%, rgba(255, 255, 255, 0.04), transparent);
+}
+
+.chalk-ghost {
+  position: absolute;
+  left: var(--x);
+  top: var(--y);
+  rotate: var(--r);
+  font-family: "Caveat", cursive;
+  font-size: clamp(22px, 3vw, 38px);
+  color: rgba(238, 241, 234, 0.09);
+  white-space: nowrap;
+}
+
+.chalk-mark {
+  position: absolute;
+  right: 6vw;
+  top: 16vh;
+  width: 24vmin;
+  height: 24vmin;
+  opacity: 0;
+}
+
+.chalk-mark path {
+  fill: none;
+  stroke: rgba(238, 241, 234, 0.85);
+  stroke-width: 7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 420;
+  stroke-dashoffset: 420;
+}
+
+.chalk-mark.cross path {
+  stroke: rgba(255, 155, 155, 0.85);
+}
+
+.chalk-mark.star path {
+  stroke: rgba(247, 228, 140, 0.9);
+  stroke-width: 5;
+}
+
+[data-theme="chalkboard"][data-react="right"] .chalk-mark.tick,
+[data-theme="chalkboard"][data-react="wrong"] .chalk-mark.cross,
+[data-theme="chalkboard"][data-react="streak"] .chalk-mark.star,
+[data-theme="chalkboard"][data-react="win"] .chalk-mark.star {
+  animation: chalk-show 1.6s ease-out forwards;
+}
+
+[data-theme="chalkboard"][data-react="right"] .chalk-mark.tick path,
+[data-theme="chalkboard"][data-react="wrong"] .chalk-mark.cross path,
+[data-theme="chalkboard"][data-react="streak"] .chalk-mark.star path,
+[data-theme="chalkboard"][data-react="win"] .chalk-mark.star path {
+  animation: chalk-draw 0.55s ease-out forwards;
+}
+
+@keyframes chalk-show {
+  0%, 70% { opacity: 1; }
+  100% { opacity: 0; }
+}
+
+@keyframes chalk-draw {
+  to { stroke-dashoffset: 0; }
+}
+
+.chalk-dust {
+  position: absolute;
+  right: 4vw;
+  top: 14vh;
+  width: 30vmin;
+  height: 30vmin;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.35), transparent 65%);
+  filter: blur(10px);
+  opacity: 0;
+}
+
+[data-theme="chalkboard"][data-react="wrong"] .chalk-dust {
+  animation: dust-puff 1.2s ease-out 0.4s;
+}
+
+@keyframes dust-puff {
+  0% { opacity: 0; transform: scale(0.5); }
+  30% { opacity: 1; }
+  100% { opacity: 0; transform: scale(1.6) translateY(-20px); }
+}
+
+[data-theme="chalkboard"] :is(.mode-name, .over-title, .welcome-title, .about-title, .logo) {
+  text-shadow: 0 0 1px rgba(255, 255, 255, 0.6);
+}
+
+[data-theme="chalkboard"] .mode {
+  border-style: dashed;
+}
+
+/* --- Blueprint: grid paper; right answers get drafted, streaks build a machine. --- */
+[data-theme="blueprint"] .backdrop {
+  background:
+    linear-gradient(rgba(232, 241, 255, 0.16) 1px, transparent 1px) 0 0 / 100px 100px,
+    linear-gradient(90deg, rgba(232, 241, 255, 0.16) 1px, transparent 1px) 0 0 / 100px 100px,
+    linear-gradient(rgba(232, 241, 255, 0.07) 1px, transparent 1px) 0 0 / 20px 20px,
+    linear-gradient(90deg, rgba(232, 241, 255, 0.07) 1px, transparent 1px) 0 0 / 20px 20px,
+    radial-gradient(ellipse at center, #11497f, #0a2f59);
+}
+
+.scene-blueprint svg {
+  position: absolute;
+  overflow: visible;
+}
+
+.scene-blueprint :is(path, circle, line) {
+  fill: none;
+  stroke: rgba(232, 241, 255, 0.85);
+  stroke-width: 1.2;
+  vector-effect: non-scaling-stroke;
+}
+
+.scene-blueprint text {
+  fill: rgba(232, 241, 255, 0.85);
+  font-family: "Architects Daughter", cursive;
+  font-size: 14px;
+}
+
+.bp-ambient {
+  left: -8vmin;
+  bottom: -8vmin;
+  width: 40vmin;
+  height: 40vmin;
+  opacity: 0.18;
+  animation: spin 60s linear infinite;
+}
+
+.bp-compass {
+  left: 5vw;
+  top: 14vh;
+  width: 22vmin;
+  height: 20vmin;
+  opacity: 0;
+}
+
+.bp-compass circle,
+.bp-compass line {
+  stroke-dasharray: 520;
+  stroke-dashoffset: 520;
+}
+
+[data-theme="blueprint"][data-react="right"] .bp-compass,
+[data-theme="blueprint"][data-react="streak"] .bp-compass,
+[data-theme="blueprint"][data-react="win"] .bp-compass {
+  animation: chalk-show 1.6s ease-out forwards;
+}
+
+[data-theme="blueprint"][data-react="right"] .bp-compass :is(circle, line),
+[data-theme="blueprint"][data-react="streak"] .bp-compass :is(circle, line),
+[data-theme="blueprint"][data-react="win"] .bp-compass :is(circle, line) {
+  animation: chalk-draw 0.8s ease-in-out forwards;
+}
+
+/* The machine: one gear, drawn further the longer your streak. */
+.bp-gear {
+  right: 4vw;
+  bottom: 8vh;
+  width: 34vmin;
+  height: 34vmin;
+  opacity: clamp(0, calc(var(--streak, 0) / 3), 0.9);
+  transition: opacity 1s ease;
+  animation: spin 24s linear infinite;
+}
+
+.bp-gear path {
+  stroke-dasharray: 900;
+  stroke-dashoffset: calc(900 - var(--streak, 0) * 150);
+  transition: stroke-dashoffset 1.2s ease;
+}
+
+.bp-revise {
+  position: absolute;
+  right: 8vw;
+  top: 18vh;
+  padding: 4px 14px;
+  border: 3px solid #ff8a7a;
+  color: #ff8a7a;
+  font-family: "Architects Daughter", cursive;
+  font-size: clamp(22px, 4vw, 40px);
+  letter-spacing: 0.1em;
+  rotate: -12deg;
+  opacity: 0;
+}
+
+[data-theme="blueprint"][data-react="wrong"] .bp-revise {
+  animation: stamp-in 1.5s ease-out;
+}
+
+@keyframes stamp-in {
+  0% { opacity: 0; transform: scale(2.2); }
+  15% { opacity: 1; transform: scale(1); }
+  75% { opacity: 1; }
+  100% { opacity: 0; }
+}
+
+[data-theme="blueprint"] .mode,
+[data-theme="blueprint"] .option {
+  border-width: 1px;
+  background: rgba(17, 70, 128, 0.7);
+}
+
+[data-theme="blueprint"] .btn-primary {
+  color: #0d3b6e;
+}
+
+/* --- Comic: ink outlines, halftone dots, and sound effects. --- */
+[data-theme="comic"] .backdrop {
+  background:
+    radial-gradient(circle, rgba(37, 99, 235, 0.13) 1.6px, transparent 2.2px) 0 0 / 14px 14px,
+    radial-gradient(circle, rgba(225, 29, 72, 0.1) 1.6px, transparent 2.2px) 7px 7px / 14px 14px,
+    #fff4d6;
+}
+
+.comic-lines {
+  position: absolute;
+  inset: -20%;
+  background: repeating-conic-gradient(from 0deg at 50% 50%, rgba(22, 22, 22, 0.06) 0deg 2deg, transparent 2deg 12deg);
+  mask-image: radial-gradient(circle at center, transparent 25%, black 80%);
+  opacity: 0;
+}
+
+[data-theme="comic"][data-react="streak"] .comic-lines,
+[data-theme="comic"][data-react="win"] .comic-lines {
+  animation: comic-lines 1.2s ease-out;
+}
+
+@keyframes comic-lines {
+  0% { opacity: 0; transform: scale(1.3); }
+  20% { opacity: 1; }
+  100% { opacity: 0; transform: scale(1); }
+}
+
+[data-theme="comic"] :is(.mode, .option, .about-section, .welcome-card, .tour-bubble, .side-menu, .theme-menu, .help-menu) {
+  border: 3px solid #161616;
+  box-shadow: 5px 5px 0 #161616;
+}
+
+[data-theme="comic"] .mode:not(:disabled):hover {
+  transform: translate(-2px, -2px) rotate(-0.4deg);
+  box-shadow: 8px 8px 0 #161616;
+}
+
+[data-theme="comic"] .btn-primary {
+  border: 3px solid #161616;
+  box-shadow: 3px 3px 0 #161616;
+  color: #fff;
+  letter-spacing: 0.05em;
+}
+
+[data-theme="comic"] :is(.mode-name, .over-title, .welcome-title, .about-title) {
+  letter-spacing: 0.04em;
+  -webkit-text-stroke: 0.5px #161616;
+}
+
+.comic-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 55;
+  display: none;
+  pointer-events: none;
+}
+
+[data-theme="comic"] .comic-layer {
+  display: block;
+}
+
+.comic-pop {
+  position: absolute;
+  left: 50%;
+  top: 30%;
+  width: 0;
+  height: 0;
+}
+
+.comic-burst {
+  position: absolute;
+  left: -130px;
+  top: -95px;
+  width: 260px;
+  height: 190px;
+  background: #ffe14d;
+  clip-path: polygon(50% 0%, 59% 22%, 80% 6%, 76% 30%, 100% 28%, 83% 46%, 100% 64%, 76% 66%, 84% 92%, 60% 76%, 50% 100%, 40% 76%, 16% 92%, 24% 66%, 0% 64%, 17% 46%, 0% 28%, 24% 30%, 20% 6%, 41% 22%);
+  animation: comic-slam 1.2s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+}
+
+.comic-burst.outline {
+  left: -138px;
+  top: -103px;
+  width: 276px;
+  height: 206px;
+  background: #161616;
+}
+
+.comic-pop.streak .comic-burst:not(.outline),
+.comic-pop.win .comic-burst:not(.outline) {
+  background: #ff5a36;
+}
+
+.comic-word {
+  position: absolute;
+  left: 0;
+  top: 0;
+  translate: -50% -50%;
+  font-family: "Bangers", cursive;
+  font-size: 58px;
+  letter-spacing: 0.04em;
+  color: #e11d48;
+  -webkit-text-stroke: 2px #161616;
+  text-shadow: 4px 4px 0 #161616;
+  white-space: nowrap;
+  animation: comic-slam 1.2s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+}
+
+.comic-pop.streak .comic-word,
+.comic-pop.win .comic-word {
+  color: #ffe14d;
+}
+
+/* A miss: a sad little grey cloud. */
+.comic-pop.wrong .comic-burst {
+  background: #d8d8de;
+  clip-path: ellipse(48% 40% at 50% 50%);
+}
+
+.comic-pop.wrong .comic-burst.outline {
+  background: #161616;
+}
+
+.comic-pop.wrong .comic-word {
+  color: #5b5b6b;
+  font-size: 46px;
+  animation: comic-sag 1.2s ease-out forwards;
+}
+
+@keyframes comic-slam {
+  0% { opacity: 0; transform: scale(0.2) rotate(-20deg); }
+  18% { opacity: 1; transform: scale(1.15) rotate(4deg); }
+  30% { transform: scale(1) rotate(0); }
+  80% { opacity: 1; transform: scale(1.03); }
+  100% { opacity: 0; transform: scale(1.1); }
+}
+
+@keyframes comic-sag {
+  0% { opacity: 0; transform: translateY(-10px); }
+  20% { opacity: 1; transform: none; }
+  80% { opacity: 1; transform: translateY(8px) rotate(4deg); }
+  100% { opacity: 0; transform: translateY(14px) rotate(6deg); }
+}
+
+/* --- Zen garden: raked sand and stones; right answers ripple out. --- */
+[data-theme="zen"] .backdrop {
+  background:
+    repeating-linear-gradient(0deg, rgba(120, 100, 70, 0.07) 0 2px, transparent 2px 14px),
+    radial-gradient(ellipse at 50% 40%, #f3ebda, #e4d9c2);
+}
+
+.stone {
+  position: absolute;
+  left: var(--x);
+  top: var(--y);
+  width: var(--w);
+  height: var(--h);
+  translate: -50% -50%;
+  border-radius: 48% 52% 45% 55% / 55% 50% 50% 45%;
+  background: radial-gradient(ellipse at 35% 30%, #9a958c, #6c675f 60%, #4f4b45);
+  box-shadow: 0 10px 18px -8px rgba(60, 45, 25, 0.5);
+}
+
+/* The rings raked around each stone. */
+.stone::before {
+  content: "";
+  position: absolute;
+  inset: -60px;
+  z-index: -1;
+  border-radius: 50%;
+  background: repeating-radial-gradient(ellipse, transparent 0 10px, rgba(120, 100, 70, 0.12) 10px 12px);
+  mask-image: radial-gradient(ellipse, black 55%, transparent 72%);
+}
+
+/* A patch of moss on top. */
+.stone::after {
+  content: "";
+  position: absolute;
+  left: 18%;
+  top: 8%;
+  width: 40%;
+  height: 30%;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(111, 143, 78, 0.8), transparent 70%);
+}
+
+.ripple {
+  position: absolute;
+  left: 50%;
+  top: 55%;
+  width: 16vmin;
+  height: 9vmin;
+  margin: -4.5vmin -8vmin;
+  border-radius: 50%;
+  border: 2px solid rgba(120, 100, 70, 0.45);
+  opacity: 0;
+}
+
+[data-theme="zen"][data-react="right"] .ripple:nth-child(-n + 6),
+[data-theme="zen"][data-react="streak"] .ripple,
+[data-theme="zen"][data-react="win"] .ripple {
+  animation: ripple 1.6s ease-out calc(var(--i) * 0.18s);
+}
+
+@keyframes ripple {
+  0% { opacity: 0.9; transform: scale(0.3); }
+  100% { opacity: 0; transform: scale(5); }
+}
+
+.zen-scratch {
+  position: absolute;
+  left: 20%;
+  top: 62%;
+  width: 60%;
+  height: 4px;
+  border-radius: 2px;
+  background: rgba(90, 70, 45, 0.35);
+  rotate: -8deg;
+  transform-origin: left;
+  transform: scaleX(0);
+  opacity: 0;
+}
+
+[data-theme="zen"][data-react="wrong"] .zen-scratch {
+  animation: scratch 1.6s ease-out;
+}
+
+@keyframes scratch {
+  0% { opacity: 1; transform: scaleX(0); }
+  20% { opacity: 1; transform: scaleX(1); }
+  100% { opacity: 0; transform: scaleX(1); }
+}
+
+[data-theme="zen"] .mode:not(:disabled):hover {
+  transform: translateY(-2px);
+}
+
+/* --- Origami: paper cranes drift by; right answers fold a new one that flies off. --- */
+[data-theme="origami"] .backdrop {
+  background:
+    repeating-linear-gradient(115deg, rgba(160, 140, 120, 0.035) 0 1px, transparent 1px 5px),
+    linear-gradient(180deg, #fbf6ee, #f1e8db);
+}
+
+.crane {
+  position: absolute;
+  width: calc(110px * var(--size, 1));
+  height: calc(66px * var(--size, 1));
+  overflow: visible;
+  filter: drop-shadow(0 8px 6px rgba(61, 58, 69, 0.15));
+}
+
+.crane-wing {
+  fill: var(--paper);
+}
+
+.crane-body {
+  fill: color-mix(in srgb, var(--paper) 82%, #fff);
+}
+
+.crane-fold {
+  fill: color-mix(in srgb, var(--paper) 75%, #3d3a45);
+}
+
+.crane.drifting {
+  left: -20vw;
+  top: var(--y);
+  animation:
+    drift var(--d) linear var(--delay) infinite,
+    crane-bob 4s ease-in-out var(--delay) infinite alternate;
+}
+
+@keyframes crane-bob {
+  to { translate: 0 -24px; }
+}
+
+.crane.launch,
+.crane.flock {
+  left: 72%;
+  bottom: -14vh;
+  opacity: 0;
+}
+
+[data-theme="origami"][data-react="right"] .crane.launch,
+[data-theme="origami"][data-react="win"] .crane.launch {
+  animation: crane-fly 1.6s cubic-bezier(0.3, 0.6, 0.4, 1);
+}
+
+[data-theme="origami"][data-react="streak"] .crane.flock,
+[data-theme="origami"][data-react="win"] .crane.flock {
+  animation: crane-fly 1.6s cubic-bezier(0.3, 0.6, 0.4, 1) calc(var(--i) * 0.1s);
+  margin-left: calc((var(--i) - 2) * 70px);
+}
+
+@keyframes crane-fly {
+  0% { opacity: 1; transform: translate(0, 0) scale(0.4) rotate(10deg); }
+  60% { opacity: 1; }
+  100% { opacity: 0; transform: translate(35vw, -100vh) scale(1.1) rotate(-12deg); }
+}
+
+/* A miss: a crumpled ball of paper rolls across the bottom. */
+.paper-ball {
+  position: absolute;
+  left: -10vw;
+  bottom: 4vh;
+  width: 54px;
+  height: 54px;
+  border-radius: 46% 54% 50% 50% / 52% 46% 54% 48%;
+  background:
+    linear-gradient(35deg, transparent 45%, rgba(61, 58, 69, 0.12) 46% 48%, transparent 49%),
+    linear-gradient(-60deg, transparent 40%, rgba(61, 58, 69, 0.1) 41% 43%, transparent 44%),
+    radial-gradient(circle at 35% 30%, #fff, #e6ded2);
+  box-shadow: 0 6px 10px -4px rgba(61, 58, 69, 0.35);
+  opacity: 0;
+}
+
+[data-theme="origami"][data-react="wrong"] .paper-ball {
+  animation: paper-roll 1.6s ease-in-out;
+}
+
+@keyframes paper-roll {
+  0% { opacity: 1; transform: translateX(0) rotate(0); }
+  100% { opacity: 1; transform: translateX(120vw) rotate(720deg); }
+}
+
+[data-theme="origami"] .mode {
+  position: relative;
+}
+
+/* A folded corner on every card. */
+[data-theme="origami"] .mode::after {
+  content: "";
+  position: absolute;
+  top: -2px;
+  right: -2px;
+  border-style: solid;
+  border-width: 0 22px 22px 0;
+  border-color: transparent var(--bg) color-mix(in srgb, var(--accent) 35%, #fff) transparent;
+}
+
+/* --- Sunrise: each streak brings the sun further up. A miss sends a cloud across. --- */
+.sky-day,
+.sky-night {
+  position: absolute;
+  inset: 0;
+}
+
+.sky-day {
+  background: linear-gradient(180deg, #a9d8ff 0%, #d7ecff 40%, #ffe3c2 80%, #ffcf9e 100%);
+}
+
+/* The early sky fades away as your streak grows. */
+.sky-night {
+  background: linear-gradient(180deg, #b7a6e0 0%, #d9c8f0 45%, #f6d0dc 80%, #ffd9b8 100%);
+  opacity: calc(1 - var(--streak, 0) / 7);
+  transition: opacity 1.8s ease;
+}
+
+.dawn-sun {
+  position: absolute;
+  left: 50%;
+  bottom: calc(-26vmin + var(--streak, 0) * 6vmin);
+  width: 34vmin;
+  height: 34vmin;
+  margin-left: -17vmin;
+  border-radius: 50%;
+  background: radial-gradient(circle, #fff6d8 0%, #ffd27a 45%, #ff9f5a 70%, transparent 72%);
+  box-shadow: 0 0 80px 30px rgba(255, 190, 110, 0.4);
+  transition: bottom 1.8s cubic-bezier(0.34, 1.3, 0.64, 1), filter 0.4s ease;
+}
+
+[data-theme="sunrise"][data-react="right"] .dawn-sun,
+[data-theme="sunrise"][data-react="streak"] .dawn-sun,
+[data-theme="sunrise"][data-react="win"] .dawn-sun {
+  filter: brightness(1.15) saturate(1.2);
+}
+
+.puff {
+  left: -40vw;
+  top: calc(var(--y) * 0.55);
+  animation: drift var(--d) linear var(--delay) infinite;
+}
+
+.puff > span {
+  width: var(--s);
+  height: calc(var(--s) * 0.38);
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.75);
+  filter: blur(10px);
+}
+
+.dawn-cloud {
+  position: absolute;
+  left: -60vw;
+  bottom: 8vh;
+  width: 60vw;
+  height: 28vmin;
+  border-radius: 50%;
+  background: radial-gradient(ellipse, rgba(140, 130, 160, 0.75), rgba(170, 160, 190, 0.4) 55%, transparent 72%);
+  filter: blur(8px);
+  opacity: 0;
+}
+
+[data-theme="sunrise"][data-react="wrong"] .dawn-cloud {
+  animation: cloud-pass 1.6s ease-in-out;
+}
+
+@keyframes cloud-pass {
+  0% { opacity: 1; transform: translateX(0); }
+  100% { opacity: 1; transform: translateX(170vw); }
+}
+
+/* fx off: frozen scenes (handled above) and no reactions in the comic layer either. */
+html[data-fx="off"] .comic-layer {
+  display: none;
 }
