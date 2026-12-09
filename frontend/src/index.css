@@ -410,6 +410,66 @@ button {
   margin: 4px 0 8px;
 }
 
+
+/* "Why was I wrong?": an AI explanation of the player's mistake (practice only). */
+.why-wrong-ask {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 12px;
+  margin: 0 0 8px;
+  min-height: 1.5em;
+}
+
+.why-wrong-button kbd,
+.why-wrong-loading {
+  color: var(--sub);
+  font-size: 0.8rem;
+}
+
+.why-wrong-button kbd {
+  font: inherit;
+  border: 1px solid var(--sub);
+  border-radius: 4px;
+  padding: 0 5px;
+  margin-left: 4px;
+  opacity: 0.7;
+}
+
+.why-wrong-error {
+  color: var(--wrong);
+  font-size: 0.85rem;
+}
+
+.why-wrong {
+  background: var(--surface);
+  border: 2px solid var(--edge);
+  border-left: 3px solid var(--accent);
+  border-radius: var(--radius);
+  padding: 10px 14px;
+  margin: 4px 0 10px;
+  animation: fade-up 0.35s ease-out;
+}
+
+.why-wrong-text {
+  margin: 0;
+  line-height: 1.5;
+}
+
+.why-wrong-meta {
+  margin: 6px 0 0;
+  color: var(--sub);
+  font-size: 0.75rem;
+}
+
+@media (hover: none) {
+  .why-wrong-button kbd { display: none; } /* no keyboard on phones */
+}
+
+html[data-fx="off"] .why-wrong {
+  animation: none;
+}
+
 @media (max-width: 600px) {
   .options {
     grid-template-columns: 1fr;

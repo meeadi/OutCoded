@@ -212,3 +212,30 @@ def question_stats(answers: pd.DataFrame, questions: pd.DataFrame) -> pd.DataFra
             }
         )
     return pd.DataFrame(rows, columns=QUESTION_COLUMNS)
+
+
+
+def explanation_usage(asked: pd.DataFrame) -> tuple[dict, pd.DataFrame]:
+    """"Why was I wrong?" usage: headline numbers, and the mistakes asked about most.
+
+    `asked` is one row per request: user_id, cached (bool), cost_usd, slug, options,
+    chosen_index.
+    """
+    summary = {
+        "requests": len(asked),
+        "players": asked["user_id"].nunique(),
+        "cached_share": asked["cached"].mean() if len(asked) else None,
+        "cost_usd": float(asked["cost_usd"].sum()),
+    }
+    if asked.empty:
+        return summary, pd.DataFrame(columns=["slug", "wrong_answer", "asked"])
+    picked = [options[i] for options, i in zip(asked["options"], asked["chosen_index"])]
+    top = (
+        asked.assign(wrong_answer=picked)
+        .groupby(["slug", "wrong_answer"])
+        .size()
+        .reset_index(name="asked")
+        .sort_values(["asked", "slug"], ascending=[False, True])
+        .reset_index(drop=True)
+    )
+    return summary, top

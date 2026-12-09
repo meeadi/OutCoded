@@ -28,6 +28,9 @@ st.set_page_config(page_title="OutCoded analytics", page_icon="📊", layout="wi
 def load():
     return data.answers(), data.questions(), data.players(), data.matches(), data.flags()
 
+@st.cache_data(ttl=60, show_spinner=False)
+def load_explanations():
+    return data.explanations()
 
 def percent(value: float | None) -> str:
     return "–" if value is None or pd.isna(value) else f"{value:.0%}"
@@ -277,6 +280,32 @@ with question_tab:
             .properties(height=320)
         )
         st.altair_chart(chart, width="stretch")
+
+
+    # "Why was I wrong?" (step 15)
+    asked = load_explanations()
+    if since is not None and len(asked):
+        asked = asked[asked["created_at"] >= since]
+    st.subheader("Why was I wrong?")
+    st.caption(
+        "Players asking Claude (Haiku) why their wrong pick was tempting, after a practice answer. "
+        "The same mistake on the same question is answered from the cache, for free."
+    )
+    usage, most_asked = metrics.explanation_usage(asked)
+    if not usage["requests"]:
+        st.info("Nobody has asked yet in this period.")
+    else:
+        e1, e2, e3, e4 = st.columns(4)
+        e1.metric("Requests", usage["requests"], border=True)
+        e2.metric("Players", usage["players"], border=True)
+        e3.metric("From the cache", percent(usage["cached_share"]), border=True)
+        e4.metric("Cost", f"${usage['cost_usd']:.3f}", border=True)
+        st.caption("The mistakes people most wanted explained: worth a look when writing explanations.")
+        st.dataframe(
+            most_asked.head(15),
+            hide_index=True,
+            column_config={"slug": "Question", "wrong_answer": "Their pick", "asked": "Asked"},
+        )
 
 # ------------------------------------------------------------------ cheat flags
 with cheat_tab:

@@ -67,6 +67,13 @@ QUESTION_BY_SLUG = """
     where slug = %s
 """
 
+EXPLANATIONS = """
+    select r.created_at, r.user_id, r.cached, r.cost_usd, r.chosen_index, q.slug, q.options
+    from public.explanation_requests r
+    join public.questions q on q.id = r.question_id
+    order by r.created_at desc
+"""
+
 def _connect() -> psycopg.Connection:
     return psycopg.connect(get_settings().database_url, autocommit=True)
 
@@ -156,3 +163,8 @@ def approve_drafts(question_ids: list) -> None:
             " where id = any(%s) and status = 'draft'",
             (list(question_ids),),
         )
+
+# ------------------------------------------------------------------ "why was I wrong?" (step 15)
+def explanations() -> pd.DataFrame:
+    """Every explanation request, newest first."""
+    return query(EXPLANATIONS)

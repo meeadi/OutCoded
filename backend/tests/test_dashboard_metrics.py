@@ -162,3 +162,20 @@ def test_zen_and_review_answers_dont_count_towards_question_stats():
     df["variant"] = ["zen"] * 10 + ["rush"] * 10  # the 10 right answers were all in zen
     stats = metrics.question_stats(df, question_frame()).iloc[0]
     assert stats["answers"] == 10 and stats["accuracy"] == 0
+
+def test_explanation_usage():
+    asked = pd.DataFrame(
+        [
+            {"user_id": "a", "cached": False, "cost_usd": 0.0004, "slug": "q1", "options": ["1", "2"], "chosen_index": 1},
+            {"user_id": "b", "cached": True, "cost_usd": 0.0, "slug": "q1", "options": ["1", "2"], "chosen_index": 1},
+            {"user_id": "b", "cached": False, "cost_usd": 0.0006, "slug": "q2", "options": ["x", "y", "z"], "chosen_index": 2},
+        ]
+    )
+    summary, top = metrics.explanation_usage(asked)
+    assert summary["requests"] == 3 and summary["players"] == 2
+    assert summary["cached_share"] == pytest.approx(1 / 3) and summary["cost_usd"] == pytest.approx(0.001)
+    assert top.iloc[0].to_dict() == {"slug": "q1", "wrong_answer": "2", "asked": 2}
+    assert list(top["wrong_answer"]) == ["2", "z"]
+
+    empty_summary, empty_top = metrics.explanation_usage(asked.iloc[0:0])
+    assert empty_summary["requests"] == 0 and empty_summary["cached_share"] is None and empty_top.empty

@@ -42,6 +42,11 @@ export type AnswerResult = {
   explanation: string
 }
 
+export type MistakeExplanation = {
+  text: string
+  remaining: number // explanations left today
+}
+
 export type Profile = {
   id: string
   username: string | null
@@ -175,6 +180,8 @@ export const api = {
     }),
   submitAnswer: (attemptId: string, choice: number | null, awayMs: number) =>
     request<AnswerResult>('POST', '/solo/answer', { attempt_id: attemptId, choice, away_ms: awayMs }),
+  explainMistake: (attemptId: string) =>
+    request<MistakeExplanation>('POST', '/solo/explain', { attempt_id: attemptId }),
   createMatch: () => request<{code: string} > ('POST', '/matches'),
   leaderboard: () => request<Leaderboard>('GET', '/leaderboard'),
   createRoom: () => request<{ code: string }>('POST', '/rooms'),

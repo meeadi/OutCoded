@@ -19,9 +19,14 @@ class Settings(BaseSettings):
     # Only needed by scripts/get_token.py, never by the API itself.
     supabase_publishable_key: str | None = None
 
-    # Claude API key for the question generator (and later, explanations).
-    # Lives in backend/.env locally; never commit it.
+    # Claude API key for the question generator and "why was I wrong?" explanations.
+    # Lives in backend/.env locally and in Render's environment; never commit it.
     anthropic_api_key: str | None = None
+
+    # "Why was I wrong?": explanations per player per 24 hours, and the most all
+    # players together may spend on new ones per 24 hours (US dollars).
+    explain_daily_limit: int = 10
+    explain_daily_budget_usd: float = 1.0
 
     # Comma-separated list of frontend origins allowed to call the API.
     cors_origins: str = "http://localhost:5173"

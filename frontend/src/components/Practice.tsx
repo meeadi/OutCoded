@@ -16,6 +16,7 @@ import { bestStreak, currentStreak, stampFor, type Round } from '../lib/session'
 import Loader from './Loader'
 import QuestionCard from './QuestionCard'
 import Results from './Results'
+import WhyWrong from './WhyWrong'
 
 type Phase = 'loading' | 'question' | 'submitting' | 'result' | 'summary' | 'error'
 
@@ -302,6 +303,9 @@ export default function Practice({ settings, effects, onChangeSettings }: Props)
             {stamp && variant !== 'zen' && <span className="stamp">{stamp}</span>}
           </p>
           <p className="explanation">{result.explanation}</p>
+          {!result.correct && picked !== null && (
+            <WhyWrong key={current.attempt_id} attemptId={current.attempt_id} />
+          )}
           <button className="link" onClick={advance}>
             {ending ? 'press enter for results →' : 'press enter for next →'}
           </button>
