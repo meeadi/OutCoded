@@ -2,62 +2,87 @@
 
 ![CI](https://github.com/meeadi/OutCoded/actions/workflows/ci.yml/badge.svg)
 
-Chess.com for coding puzzles. You play quick, rated rounds of *predict the output*, *spot the bug* and quickfire questions, either solo or head-to-head against other players.
+**Chess.com for coding puzzles.** Read a short snippet, predict what it does, beat the clock. Play solo, head-to-head, or with a whole room, and get a rating that means something.
 
-Built with React + TypeScript, FastAPI and Supabase (Postgres). The UI is minimal, keyboard-first and inspired by Monkeytype, with a few goofy effects thrown in.
+**▶ Play it at [outcoded.de](https://outcoded.de)**: no sign-up needed, guests can jump straight in.
 
-## Features
+Built solo from October 2026 with React + TypeScript, FastAPI, Postgres (Supabase) and the Claude API. The UI is minimal and keyboard-first, inspired by Monkeytype, with 23 themes, some of which react to how you're playing.
 
-- **Solo puzzle rush**: 10-question sessions with streaks, stamps and a results screen
-- **Code-Off**: live 1v1 matches over WebSockets. Friend links play casual matches; the matchmaking queue plays ranked ones
-- **Glicko-2 ratings**: implemented from Glickman's paper. Ratings show a `?` while they're still provisional
-- **Leaderboard and player pages**: with rating history charts
-- **Question calibration**: every answer counts as a mini rated game between the player and the question, so difficulty ratings come from real results
-- **Cheat flags**: suspicious patterns get flagged for a human to review. Nobody is ever banned automatically
-- **Themes**: midnight, paper and matcha. Answer with keys 1–4, and switch effects off if you want calm
+## What you can do
+
+- **Practice** in five modes: *rush* (10 against the clock), *blitz* (60 seconds), *survival* (until your first mistake), *zen* (no timer) and *review* (your past mistakes, until they stick). Pick topics and a difficulty relative to your own rating.
+- **"Why was I wrong?"**: after a wrong answer, Claude explains why *your* pick was tempting and where the thinking slips.
+- **Code-Off**: live 1v1 matches over WebSockets. Send a friend a link or QR code for a casual game, or join the queue for a ranked one.
+- **Rooms**: host a game for a class, club or meetup. Players join with a code or QR code; the host's screen runs the show. Free-for-all or team battle.
+- **Ratings, leaderboard and player pages**, with rating history and per-topic strengths.
+- **23 themes**: ten calm ones, and thirteen that react to right answers, mistakes, streaks and wins (an arcade, a thunderstorm, a chalkboard, origami cranes…). Effects switch off with one click.
 
 ## The one rule
 
-**The server is the referee.** The browser never receives the correct answer before the reveal. The server times every answer with the database clock, and it decides what counts. Each player gets their own shuffle of the options, so "it's B" can't be passed around. The database enforces this too: signed-in users can't read the answer keys or other players' attempts, and can't change ratings.
+**The server is the referee.** The browser never receives the correct answer before the reveal. The server times every answer with the database clock and decides what counts. Each player gets their own shuffle of the options, so "it's B" can't be passed around. The database enforces this too: signed-in users can't read the answer keys or other players' attempts, and can't change ratings.
+
+## The interesting parts
+
+- **Glicko-2 ratings**, implemented from Glickman's paper, for players *and* questions. Every answer counts as a mini rated game between the player and the question, so difficulty comes from real results rather than my guess.
+- **AI question generator** (Claude Sonnet). Every generated "what does this print?" question is run in a **locked-down Docker container** (no network, read-only, not root, memory/CPU/process limits, a kill timer) for Python, JavaScript and PostgreSQL, and kept only if the real output matches the AI's answer. **Embeddings** catch near-duplicates of existing questions, and everything lands in a **human review queue** before players see it.
+- **Grounded AI explanations** (Claude Haiku): the model gets the question, the checked answer, the player's pick and the sandbox's real output, and is told never to contradict the key. Cached per mistake, capped per player and per day, and every request is logged with its cost.
+- **Cheat flags**: statistical detectors (superhuman speed, overperformance, robotic timing, tab switching), tuned on simulated players so that honest players are rarely flagged. Flags go to a human; nobody is banned automatically.
+- **Analytics dashboard** (Streamlit): activity, retention cohorts, question health, the AI review queue and cheat-flag review.
+
+## How it fits together
+
+```mermaid
+flowchart LR
+    browser["Browser<br/>React + TypeScript<br/>outcoded.de (Vercel)"]
+    api["FastAPI<br/>api.outcoded.de (Render, Docker)"]
+    db[("Postgres<br/>Supabase")]
+    auth["Supabase Auth"]
+    haiku["Claude Haiku"]
+    browser -- "REST + WebSockets" --> api
+    browser -- "sign in" --> auth
+    api -- "checks tokens (JWKS)" --> auth
+    api --> db
+    api -- "why was I wrong?" --> haiku
+
+    subgraph local["On my machine"]
+        gen["Question generator<br/>Claude Sonnet"] --> sandbox["Docker sandbox"]
+        dash["Streamlit dashboard"]
+    end
+    gen -- "drafts" --> db
+    dash --> db
+```
 
 ## Project layout
 
 ```
 OutCoded/
 ├── supabase/migrations/      run in order in the Supabase SQL Editor (never edit one that's been run)
-│   ├── 001_init.sql              profiles, questions, attempts, events, security rules
-│   ├── 002_usernames.sql
-│   ├── 003_matches.sql
-│   ├── 004_ratings.sql           rated matches, rating history
-│   ├── 005_question_calibration.sql
-│   └── 006_cheat_flags.sql
 ├── backend/
-│   ├── app/
+│   ├── app/                  the API
 │   │   ├── main.py               FastAPI app
 │   │   ├── auth.py               verifies Supabase sign-in tokens (JWKS)
-│   │   ├── game.py               game rules: shuffling, timeouts, points
-│   │   ├── scoring.py            scores an answer and calibrates the question
-│   │   ├── glicko2.py            rating maths
-│   │   ├── ratings.py            applies match results
-│   │   ├── match_room.py         one live Code-Off match
-│   │   ├── matchmaking.py        ranked queue pairing
-│   │   ├── cheat_detection.py    suspicious-pattern detectors
-│   │   └── routers/              solo, matches, profiles, leaderboard
-│   ├── data/questions.csv        the question bank
-│   ├── scripts/
-│   │   ├── import_questions.py   load the CSV into the database
-│   │   ├── question_report.py    calibration report: mislabelled questions
-│   │   ├── detect_cheating.py    scan answers and record cheat flags
-│   │   └── get_token.py          sign in as a test user from the terminal
-│   └── tests/                    pytest
-└── frontend/                     React 19 + TypeScript + Vite
+│   │   ├── game.py, scoring.py   game rules: shuffling, timing, points; scoring an answer
+│   │   ├── glicko2.py, ratings.py
+│   │   ├── match_room.py         one live Code-Off
+│   │   ├── matchmaking.py        the ranked queue
+│   │   ├── room.py, room_rules.py   hosted rooms
+│   │   ├── practice.py           practice modes and difficulty presets
+│   │   ├── explain.py            "why was I wrong?"
+│   │   ├── cheat_detection.py
+│   │   └── routers/              solo, explain, matches, rooms, profiles, leaderboard
+│   ├── generator/            AI question generator: Claude, Docker sandbox, answer checks, embeddings
+│   ├── dashboard/            Streamlit analytics dashboard
+│   ├── data/questions.csv    the hand-written question bank
+│   ├── scripts/              import, generate, promote and count questions; reports; cheat scan
+│   └── tests/                pytest
+└── frontend/                 React 19 + TypeScript + Vite
     └── src/
-        ├── components/           Home, PuzzleRush, CodeOff, Queue, Leaderboard, PlayerPage …
-        ├── hooks/                useSession, useAwayTimer
-        └── lib/                  api, supabase, effects, session, rating
+        ├── components/
+        ├── hooks/
+        └── lib/              api, effects, themes, ratings, practice settings
 ```
 
-## Setup
+## Running it locally
 
 ### 1. Supabase
 
@@ -101,7 +126,7 @@ VITE_SUPABASE_PUBLISHABLE_KEY=sb_publishable_...
 # VITE_API_URL=http://localhost:8000   (this is the default)
 ```
 
-Only put public values in `VITE_` variables, because they end up in the browser. The secret key and the database password never belong here.
+Only put public values in `VITE_` variables, because they end up in the browser. Secret keys and the database password never belong here.
 
 ```bash
 npm run dev
@@ -111,33 +136,67 @@ Open http://localhost:5173.
 
 ### 4. Checks
 
+The same ones CI runs on every push:
+
 ```bash
-cd backend && pytest && ruff check .
-cd frontend && npm run lint && npx tsc -b
+cd backend && ruff check . && pytest
+cd frontend && npm run lint && npm run build
 ```
+
+The Docker sandbox has its own tests, which need Docker running: `OUTCODED_DOCKER_TESTS=1 pytest tests/test_sandbox.py`.
 
 ## API
 
 | Endpoint | What it does |
 |---|---|
 | `GET /health` | Checks the database connection |
-| `GET /me` | The signed-in player's profile |
-| `PUT /me/username` | Claims a username |
+| `GET /me`, `PUT /me/username` | Your profile; claim a username |
+| `GET /solo/topics` | Topics, with question counts for each difficulty preset |
 | `POST /solo/next` | Serves a question with shuffled options and no answer |
 | `POST /solo/answer` | Scores the answer with server time, then reveals the solution |
-| `POST /matches` | Creates a friend match and returns its code |
-| `GET /matches/{code}` | Match info |
-| `WS /ws/matches/{code}` | Plays a Code-Off match |
-| `WS /ws/queue` | Ranked matchmaking queue |
-| `GET /leaderboard` | Top players (shown after 5 ranked matches) |
-| `GET /players/{username}` | A public profile and its rating history |
+| `POST /solo/explain` | "Why was I wrong?" for a wrong practice answer |
+| `POST /matches`, `GET /matches/{code}` | Create a friend match; match info |
+| `WS /ws/matches/{code}` | Play a Code-Off |
+| `WS /ws/queue` | The ranked queue |
+| `POST /rooms`, `GET /rooms/{code}` | Host a room; room info |
+| `WS /ws/rooms/{code}` | Play in (or host) a room |
+| `GET /leaderboard` | Top players (after 5 ranked matches) |
+| `GET /players/{username}` | A public profile with rating history |
 
-Every serve and answer also writes a row to the `events` table, which is the raw material for analytics.
+Every serve and answer also writes a row to the `events` table, the raw material for analytics.
 
 ## Ratings
 
-- **Players** start at 1500 with a rating deviation (RD) of 350. Only queue matches are rated; friend links stay casual. A rating shows `?` while its RD is above 110.
-- **Questions** start at 1300, 1500 or 1700 depending on their easy/medium/hard label, with an RD of 200. Each answer nudges the rating. Run `python scripts/question_report.py` to list questions whose label doesn't match how players actually do on them.
+- **Players** start at 1500 with a rating deviation (RD) of 350. Only queue matches are rated; friend links and rooms stay casual. A rating shows `?` while its RD is above 110.
+- **Questions** start at 1300, 1500 or 1700 depending on their easy/medium/hard label, with an RD of 200, and move with every answer. `python scripts/question_report.py` lists questions whose label doesn't match how players actually do.
+
+## Questions: written by hand, or generated and reviewed
+
+**By hand:** questions live in `backend/data/questions.csv`. Check the file with `python scripts/import_questions.py --dry-run`, then import it. A broken row rejects the whole import, and re-importing never resets a calibrated rating.
+
+| Column | Notes |
+|---|---|
+| `slug` | Unique ID like `py-late-binding`. Never change it after importing; it's how updates are matched. |
+| `format` | `predict_output`, `spot_bug` or `quickfire` |
+| `category` | `python`, `javascript`, `sql`, `dsa`, `git-linux`, `web` or `security` |
+| `language` | Language for syntax highlighting, or empty |
+| `difficulty` | `easy`, `medium` or `hard` |
+| `prompt`, `code` | The question and an optional snippet. Indentation is kept exactly. |
+| `option_a` … `option_d` | At least A and B, filled in order |
+| `correct` | `A`, `B`, `C` or `D` |
+| `explanation` | Shown after answering. Explain *why*. |
+| `time_limit_s` | 5 to 300, default 30 |
+| `status` | `active`, `draft` or `retired`. Retire questions instead of deleting them. |
+
+**Generated:** with Docker running and `ANTHROPIC_API_KEY` in `backend/.env`:
+
+```bash
+pip install -r requirements-generator.txt
+python scripts/generate_questions.py python --count 5 --dry-run   # check and show, save nothing
+python scripts/generate_questions.py sql --count 5                # save as drafts
+streamlit run dashboard/app.py                                    # approve them in the Review tab
+python scripts/promote_questions.py --dry-run                     # then copy approved ones to production
+```
 
 ## Cheat flags
 
@@ -150,11 +209,9 @@ Every serve and answer also writes a row to the `events` table, which is the raw
 | `robotic_timing` | Answer times too steady to be human |
 | `tab_switching` | Repeatedly leaving the tab, then coming back with the right answer |
 
-The thresholds were tuned on simulated players so that honest players are rarely flagged (around 1 in 1,000 or fewer). Flags are for a human to review, never automatic bans. Set a flag's `status` to `dismissed` or `confirmed`; re-running the script updates the evidence but keeps your decision.
+Flags are for a human to review, never automatic bans. Set a flag's `status` to `dismissed` or `confirmed`; re-running the script updates the evidence but keeps your decision.
 
 ## Analytics dashboard
-
-A Streamlit dashboard covering activity, retention cohorts, question health and cheat-flag review.
 
 ```bash
 cd backend
@@ -162,40 +219,26 @@ pip install -r requirements-dashboard.txt
 streamlit run dashboard/app.py
 ```
 
-It connects with `DATABASE_URL`, which can read everything, so it only listens on localhost. Run it on your own machine; never deploy it publicly.
+It connects with `DATABASE_URL`, which can read everything, so run it on your own machine only; never deploy it publicly.
 
-- **Overview**: active players, answers by mode, and when people play (Indian time)
+- **Overview**: active players, answers by mode, and when people play
 - **Retention**: next-day and within-a-week return rates, plus weekly cohorts
-- **Questions**: real difficulty vs label, time-limit advice (1.5× the time 90% of right answers took), the favourite wrong answer, and a warning when a wrong option beats the right one
+- **Questions**: real difficulty vs label, time-limit advice, the favourite wrong answer, a warning when a wrong option beats the right one, and "why was I wrong?" usage and cost
+- **Review**: the AI-generated drafts, with the sandbox's verdict and any lookalike questions
 - **Cheat flags**: evidence, the player's recent answers, and confirm/dismiss/reopen
 
-## Writing questions
+## Deployment
 
-Questions live in `backend/data/questions.csv`. In Google Sheets, Alt+Enter adds a line break inside a cell, which you need for code.
-
-| Column | Notes |
-|---|---|
-| `slug` | Unique ID like `py-late-binding`. Never change it after importing; it's how updates are matched. |
-| `format` | `predict_output`, `spot_bug` or `quickfire` |
-| `category` | e.g. `python`, `sql`, `security`, `git` |
-| `language` | Language for syntax highlighting, or empty |
-| `difficulty` | `easy`, `medium` or `hard` |
-| `prompt`, `code` | The question and an optional snippet. Indentation is kept exactly. |
-| `option_a` … `option_d` | At least A and B, filled in order |
-| `correct` | `A`, `B`, `C` or `D` |
-| `explanation` | Shown after answering. Explain *why*. |
-| `time_limit_s` | 5 to 300, default 30 |
-| `status` | `active`, `draft` or `retired`. Retire questions instead of deleting them. |
-
-Check the file first with `python scripts/import_questions.py --dry-run`. A broken row rejects the whole import, and re-importing never resets a calibrated rating.
-
-**Always run predict-the-output snippets before importing.** One wrong answer key in a ranked match costs more trust than ten good questions earn.
+- **Frontend:** Vercel, at [outcoded.de](https://outcoded.de)
+- **API:** Render, built from `backend/Dockerfile`, at `api.outcoded.de`
+- **Database and sign-in:** Supabase, with separate dev and production projects
+- **CI:** GitHub Actions runs ruff, pytest, eslint and the production build on every push
 
 ## Roadmap
 
-1. ✅ Database, API, sign-in, seed questions, event logging
-2. ✅ Frontend with solo puzzle rush
-3. ✅ Code-Off: 1v1 matches via friend link
-4. ✅ Matchmaking, Glicko-2 ratings, leaderboard, player pages
-5. ✅ Data layer: Question calibration, Cheat flags, Analytics dashboard
-6. Polish and pilot: soundtrack, reconnecting, deployment, a uni coding cell tournament
+1. ✅ Database, API, sign-in, event logging
+2. ✅ Practice, Code-Off, matchmaking, Glicko-2 ratings, leaderboard
+3. ✅ Question calibration, cheat flags, analytics dashboard
+4. ✅ Rooms, team battles, guest play, themes, deployment on outcoded.de
+5. ✅ AI question generator with sandbox verification; "why was I wrong?"
+6. ⏳ Daily puzzle, sound, profile customisation, and an experiment comparing AI difficulty guesses with real results

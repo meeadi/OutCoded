@@ -17,7 +17,7 @@ import streamlit as st
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from dashboard import data, metrics, review  # noqa: E402
 
-TIMEZONE = "Asia/Kolkata"
+TIMEZONE = "Europe/Berlin"
 BLUE, ORANGE = "#2a78d6", "#eb6834"  # solo, match: the same colors everywhere
 PERIODS = {"7 days": 7, "30 days": 30, "90 days": 90, "All time": None}
 
